@@ -1,0 +1,3175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="terracotta">
+  <title>Rutas Vivas Comunitarias — Prototipo Interactivo y Simulador de Validaciones</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Terracotta base + Paleta solicitada: Verde Bosque (#1B4D3E), Azul Digital (#0A2540), Terracota (#D96B43) */
+      --background: #F9F4EC;
+      --surface-container-low: #F3ECE1;
+      --surface-container: #EAE0D2;
+      --surface-container-high: #E0D3C1;
+      --surface-card: #FFFDF9;
+
+      --forest: #1B4D3E;
+      --forest-soft: #E1EFE9;
+      --forest-border: #A9CFC1;
+      --digital-blue: #0A2540;
+      --digital-blue-soft: #E4ECF4;
+      --digital-blue-border: #B3C6DA;
+      --terracotta: #D96B43;
+      --terracotta-ink: #A4401C;
+      --terracotta-soft: #FBECE5;
+      --terracotta-border: #E5A68D;
+
+      --on-surface: #0A2540;
+      --on-surface-variant: #445364;
+      --outline: #8D7E6E;
+      --outline-variant: #DDD0BE;
+
+      --primary: #1B4D3E;
+      --on-primary: #FFFFFF;
+      --primary-container: #E1EFE9;
+      --on-primary-container: #12362B;
+      --secondary: #0A2540;
+      --tertiary: #D96B43;
+      --tertiary-container: #FBECE5;
+      --on-tertiary-container: #0A2540;
+
+      --positive: #1B4D3E;
+      --positive-bg: #E1EFE9;
+      --warning: #8F5822;
+      --warning-bg: #F6E6CF;
+      --error: #B3261E;
+      --error-bg: #FCE8E6;
+      --on-error: #FFFFFF;
+      --focus: #0A2540;
+
+      --data-1: #1B4D3E;
+      --data-2: #D96B43;
+      --data-3: #0A2540;
+      --data-4: #8F6524;
+
+      --shadow-ink-06: rgba(10, 37, 64, 0.06);
+      --shadow-ink-12: rgba(10, 37, 64, 0.12);
+      --shadow-ink-20: rgba(10, 37, 64, 0.20);
+      --brass-line: linear-gradient(90deg, var(--outline-variant), var(--terracotta), var(--outline-variant));
+      --ar-sky-grad: linear-gradient(180deg, var(--digital-blue) 0%, var(--forest) 65%, var(--terracotta) 100%);
+      --glass-dark: rgba(10, 37, 64, 0.84);
+      --glass-light: rgba(255, 253, 249, 0.92);
+      --map-grid-line: rgba(27, 77, 62, 0.10);
+      --ring-soft: rgba(217, 107, 67, 0.16);
+      --white: #FFFFFF;
+
+      --font-headline: 'Cormorant Garamond', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      --display-size: clamp(1.65rem, 1.35rem + 1.1vw, 2.25rem);
+      --headline-size: clamp(1.2rem, 1.05rem + 0.45vw, 1.45rem);
+      --subhead-size: clamp(1.02rem, 0.96rem + 0.2vw, 1.15rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.12vw, 1rem);
+      --label-size: 0.75rem;
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+      --space-2xl: 3.5rem;
+
+      --rounded-sm: 0.375rem;
+      --rounded: 0.625rem;
+      --rounded-lg: 1rem;
+      --rounded-arch: 24px 24px 8px 8px;
+      --rounded-full: 9999px;
+
+      --soft-shadow: 0 4px 18px var(--shadow-ink-06);
+      --soft-shadow-raised: 0 12px 32px var(--shadow-ink-12);
+      --device-shadow: 0 24px 48px var(--shadow-ink-20);
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 380ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: var(--space-md) var(--space-lg) var(--space-xl);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .app-shell * { min-width: 0; }
+
+    /* Header masthead */
+    .masthead {
+      background: var(--surface-card);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      box-shadow: var(--soft-shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .masthead-brand {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .kicker-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--terracotta-ink);
+      font-weight: 600;
+    }
+    .masthead-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      line-height: 1.08;
+      color: var(--on-surface);
+    }
+    .masthead-title em {
+      font-style: italic;
+      color: var(--terracotta-ink);
+    }
+    .masthead-sub {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+    }
+    .masthead-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Status chips & buttons */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.32rem 0.72rem;
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      border: 1px solid transparent;
+      line-height: 1.2;
+    }
+    .pill-forest { background: var(--forest-soft); color: var(--forest); border-color: var(--forest-border); }
+    .pill-blue { background: var(--digital-blue-soft); color: var(--digital-blue); border-color: var(--digital-blue-border); }
+    .pill-terra { background: var(--terracotta-soft); color: var(--terracotta-ink); border-color: var(--terracotta-border); }
+    .pill-warn { background: var(--warning-bg); color: var(--warning); border-color: var(--outline-variant); }
+    .pill-error { background: var(--error-bg); color: var(--error); border-color: var(--error); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 44px;
+      padding: 0.5rem 1rem;
+      border-radius: var(--rounded-full);
+      font-size: 0.875rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--forest);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover { background: var(--digital-blue); }
+    .btn-terra {
+      background: var(--terracotta);
+      color: var(--digital-blue);
+      border-color: var(--terracotta-ink);
+    }
+    .btn-terra:hover { background: var(--terracotta-ink); color: var(--white); }
+    .btn-secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-secondary:hover { background: var(--surface-container); }
+    .btn-sm {
+      min-height: 36px;
+      padding: 0.35rem 0.8rem;
+      font-size: 0.8125rem;
+    }
+    .btn-danger {
+      background: var(--error-bg);
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    /* Main 3-column workspace grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(250px, 280px) minmax(0, 1fr) minmax(300px, 370px);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Sidebar Navigation */
+    .nav-rail {
+      background: var(--surface-card);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      box-shadow: var(--soft-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .nav-group-label {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--terracotta-ink);
+      padding: var(--space-xs) var(--space-xs) 0;
+      margin-top: var(--space-xs);
+    }
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .nav-item {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.6rem;
+      width: 100%;
+      min-height: 44px;
+      padding: 0.5rem 0.7rem;
+      border-radius: var(--rounded);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--on-surface);
+      text-align: left;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .nav-item:hover {
+      background: var(--surface-container-low);
+    }
+    .nav-item.is-active {
+      background: var(--forest);
+      color: var(--white);
+      box-shadow: var(--soft-shadow);
+    }
+    .nav-item.is-active .nav-code {
+      background: var(--terracotta);
+      color: var(--digital-blue);
+    }
+    .nav-item.is-active .nav-sub {
+      color: var(--forest-soft);
+    }
+    .nav-code {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      font-weight: 700;
+      padding: 0.2rem 0.42rem;
+      border-radius: var(--rounded-sm);
+      background: var(--surface-container);
+      color: var(--digital-blue);
+    }
+    .nav-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1.2;
+      display: block;
+    }
+    .nav-sub {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    /* Center Stage */
+    .stage-panel {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg) var(--space-lg);
+      box-shadow: var(--soft-shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .stage-topbar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .stage-screen-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .stage-nav-arrows {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    /* Phone Frame (Flutter Android Mockup) */
+    .phone-frame {
+      width: 100%;
+      max-width: 396px;
+      background: var(--digital-blue);
+      border-radius: 38px;
+      padding: 12px;
+      box-shadow: var(--device-shadow);
+      border: 3px solid var(--forest);
+      position: relative;
+    }
+    .phone-screen {
+      background: var(--background);
+      border-radius: 28px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 670px;
+      max-height: 720px;
+      position: relative;
+    }
+    .phone-statusbar {
+      background: var(--digital-blue);
+      color: var(--white);
+      padding: 0.45rem 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      letter-spacing: 0.04em;
+    }
+    .phone-notch {
+      width: 78px;
+      height: 14px;
+      background: var(--digital-blue);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--forest);
+    }
+    .phone-appbar {
+      background: var(--forest);
+      color: var(--white);
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .phone-appbar-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.2;
+    }
+    .phone-appbar-sub {
+      font-family: var(--font-label);
+      font-size: 0.68rem;
+      color: var(--forest-soft);
+      display: block;
+    }
+    .phone-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      background: var(--background);
+    }
+    .phone-bottomnav {
+      background: var(--surface-card);
+      border-top: 1px solid var(--outline-variant);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding: 0.35rem 0.25rem;
+    }
+    .phone-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.15rem;
+      min-height: 44px;
+      border: 0;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: var(--rounded);
+    }
+    .phone-tab.is-active {
+      color: var(--forest);
+      background: var(--forest-soft);
+    }
+
+    /* Web Browser Frame (React Admin INT-10) */
+    .web-frame {
+      width: 100%;
+      background: var(--surface-card);
+      border: 2px solid var(--digital-blue);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      box-shadow: var(--device-shadow);
+    }
+    .web-chrome {
+      background: var(--digital-blue);
+      color: var(--white);
+      padding: 0.6rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+    .web-dots {
+      display: flex;
+      gap: 0.35rem;
+      align-items: center;
+    }
+    .web-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      background: var(--terracotta);
+    }
+    .web-dot.is-mid { background: var(--warning-bg); }
+    .web-dot.is-ok { background: var(--forest-soft); }
+    .web-urlbar {
+      flex: 1 1 220px;
+      background: var(--forest);
+      color: var(--white);
+      border-radius: var(--rounded-full);
+      padding: 0.3rem 0.85rem;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .web-body {
+      padding: var(--space-md);
+      background: var(--background);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    /* Inside Mockup Components */
+    .m-card {
+      background: var(--surface-card);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: 0.75rem;
+      box-shadow: var(--soft-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .m-card-arch {
+      background: var(--surface-card);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-arch);
+      padding: 0.85rem;
+      box-shadow: var(--soft-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .m-card-alert {
+      background: var(--terracotta-soft);
+      border: 1px solid var(--terracotta);
+      border-left: 4px solid var(--terracotta);
+      border-radius: var(--rounded);
+      padding: 0.7rem 0.8rem;
+      color: var(--digital-blue);
+      font-size: 0.84rem;
+    }
+    .m-card-error {
+      background: var(--error-bg);
+      border: 1px solid var(--error);
+      border-left: 4px solid var(--error);
+      border-radius: var(--rounded);
+      padding: 0.75rem;
+      color: var(--error);
+      font-size: 0.84rem;
+    }
+    .m-card-success {
+      background: var(--forest-soft);
+      border: 1px solid var(--forest);
+      border-left: 4px solid var(--forest);
+      border-radius: var(--rounded);
+      padding: 0.75rem;
+      color: var(--forest);
+      font-size: 0.84rem;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+    }
+    .form-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border-radius: var(--rounded-sm);
+      border: 1px solid var(--outline);
+      background: var(--surface-card);
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      min-height: 40px;
+    }
+    .form-select { padding-right: 2rem; }
+    .form-input:focus-visible, .form-select:focus-visible, .form-textarea:focus-visible {
+      border-color: var(--forest);
+    }
+    .form-error-msg {
+      font-size: 0.75rem;
+      color: var(--error);
+      font-weight: 600;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+    .chip {
+      min-height: 34px;
+      padding: 0.25rem 0.7rem;
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-card);
+      color: var(--on-surface);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.is-selected {
+      background: var(--digital-blue);
+      color: var(--white);
+      border-color: var(--digital-blue);
+    }
+
+    /* Map Schematic in INT-03 */
+    .gps-map-box {
+      position: relative;
+      min-height: 280px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--forest-border);
+      background-color: var(--surface-container-low);
+      background-image:
+        linear-gradient(var(--map-grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--map-grid-line) 1px, transparent 1px);
+      background-size: 28px 28px;
+      overflow: hidden;
+    }
+    .gps-hud-overlay {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+    .gps-scale-badge {
+      background: var(--glass-light);
+      color: var(--digital-blue);
+      border: 1px solid var(--outline-variant);
+      padding: 0.2rem 0.5rem;
+      border-radius: var(--rounded-sm);
+      font-family: var(--font-label);
+      font-size: 0.68rem;
+      font-weight: 600;
+    }
+
+    /* AR Viewfinder in INT-04 */
+    .ar-viewport {
+      position: relative;
+      min-height: 360px;
+      border-radius: var(--rounded);
+      overflow: hidden;
+      background: var(--ar-sky-grad);
+      border: 2px solid var(--digital-blue);
+      perspective: 700px;
+    }
+    .ar-canvas {
+      width: 100%;
+      height: 360px;
+      display: block;
+    }
+    .ar-hud-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 0.4rem;
+      font-family: var(--font-label);
+      font-size: 0.68rem;
+    }
+    .ar-hud-pill {
+      background: var(--glass-dark);
+      color: var(--white);
+      padding: 0.28rem 0.55rem;
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--terracotta);
+    }
+    .ar-label-3d {
+      position: absolute;
+      transform: translate(-50%, -50%) rotateY(var(--ar-tilt, 0deg));
+      background: var(--glass-light);
+      border: 2px solid var(--terracotta);
+      border-radius: var(--rounded);
+      padding: 0.5rem 0.65rem;
+      width: 190px;
+      box-shadow: var(--soft-shadow-raised);
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-out);
+    }
+    .ar-label-3d-title {
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: var(--digital-blue);
+      margin: 0 0 0.2rem;
+    }
+    .ar-label-3d-desc {
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+      margin: 0 0 0.35rem;
+      line-height: 1.3;
+    }
+
+    /* Calendar Grid in INT-08 */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.35rem;
+    }
+    .cal-cell {
+      min-height: 44px;
+      padding: 0.3rem;
+      border-radius: var(--rounded-sm);
+      border: 1px solid var(--outline-variant);
+      background: var(--forest-soft);
+      color: var(--forest);
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .cal-cell.is-blocked {
+      background: var(--terracotta-soft);
+      color: var(--terracotta-ink);
+      border-color: var(--terracotta);
+      text-decoration: line-through;
+    }
+    .cal-cell.is-past {
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    /* Admin Table in INT-10 */
+    .admin-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: var(--space-sm);
+    }
+    .admin-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      background: var(--surface-card);
+    }
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      text-align: left;
+    }
+    .admin-table th {
+      background: var(--surface-container);
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--digital-blue);
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .admin-table td {
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+
+    /* Right Technical Validation Panel */
+    .qa-panel {
+      background: var(--surface-card);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      box-shadow: var(--soft-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .qa-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding-top: var(--space-sm);
+      border-top: 1px solid var(--outline-variant);
+    }
+    .qa-section:first-child { border-top: 0; padding-top: 0; }
+    .qa-heading {
+      margin: 0;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--terracotta-ink);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .qa-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.4rem;
+    }
+    .qa-meta-tile {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-sm);
+      padding: 0.45rem 0.55rem;
+    }
+    .qa-meta-label {
+      font-family: var(--font-label);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .qa-meta-val {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--digital-blue);
+    }
+    .scenario-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .scenario-btn {
+      width: 100%;
+      min-height: 40px;
+      text-align: left;
+      padding: 0.5rem 0.7rem;
+      border-radius: var(--rounded-sm);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+    .scenario-btn.is-active {
+      background: var(--digital-blue);
+      color: var(--white);
+      border-color: var(--digital-blue);
+    }
+    .gherkin-card {
+      background: var(--surface-container-low);
+      border-left: 3px solid var(--forest);
+      border-radius: var(--rounded-sm);
+      padding: 0.55rem 0.7rem;
+      font-size: 0.79rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .gherkin-card.is-verified {
+      background: var(--forest-soft);
+      border-left-color: var(--forest);
+    }
+    .gherkin-title {
+      font-weight: 700;
+      color: var(--digital-blue);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .heuristic-item {
+      background: var(--terracotta-soft);
+      border-radius: var(--rounded-sm);
+      padding: 0.5rem 0.65rem;
+      font-size: 0.79rem;
+      color: var(--digital-blue);
+    }
+
+    .ornament-rule {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      color: var(--terracotta-ink);
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-top: var(--space-sm);
+    }
+    .ornament-rule::before,
+    .ornament-rule::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--brass-line);
+    }
+
+    .footer-note {
+      font-size: 0.8rem;
+      color: var(--on-surface-variant);
+      text-align: center;
+      padding: var(--space-sm);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 1120px) {
+      .workspace-grid {
+        grid-template-columns: minmax(220px, 250px) minmax(0, 1fr);
+      }
+      .qa-panel {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: var(--space-sm);
+      }
+      .masthead {
+        padding: var(--space-md);
+      }
+      .stage-panel {
+        padding: var(--space-sm);
+      }
+      .phone-frame {
+        max-width: 100%;
+        border-radius: 26px;
+        padding: 8px;
+      }
+      .phone-screen {
+        border-radius: 20px;
+        min-height: 580px;
+      }
+      .qa-meta-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="masthead">
+      <div class="masthead-brand">
+        <div class="kicker-row">
+          <span>Proyecto PMV · Flutter + NestJS/PostGIS + React</span>
+          <span>◆</span>
+          <span>10 Interfaces de Usuario · QA &amp; Heurísticas</span>
+        </div>
+        <h1 class="masthead-title">Rutas Vivas <em>Comunitarias</em> — Simulador de Alta Fidelidad</h1>
+        <p class="masthead-sub">Prototipo navegable sincronizado entre la aplicación móvil Flutter (visitantes y prestadores) y el panel web React de administración, con verificación en vivo de escenarios Gherkin y métricas de calidad.</p>
+      </div>
+      <div class="masthead-controls">
+        <span id="global-role-badge" class="pill pill-blue">Rol: Visitante</span>
+        <button type="button" id="btn-toggle-offline" class="btn btn-secondary btn-sm" onclick="toggleOfflineMode()">
+          <i data-lucide="wifi" aria-hidden="true"></i>
+          <span id="offline-label">Modo Online</span>
+        </button>
+        <button type="button" id="btn-reset-demo" class="btn btn-secondary btn-sm" onclick="handleResetDemo(this)">
+          <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+          <span>Reiniciar prototipo</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace-grid">
+      <!-- Navegación Lateral 10 Pantallas -->
+      <nav class="nav-rail" aria-label="Navegación de las 10 interfaces">
+        <div class="nav-group-label">App Móvil · Visitante (Flutter)</div>
+        <div id="nav-visitor" class="nav-list"></div>
+
+        <div class="nav-group-label">App Móvil · Prestador y Acceso</div>
+        <div id="nav-provider" class="nav-list"></div>
+
+        <div class="nav-group-label">Panel Web · Administración (React)</div>
+        <div id="nav-admin" class="nav-list"></div>
+      </nav>
+
+      <!-- Escenario Central Interactivo -->
+      <main class="stage-panel">
+        <div class="stage-topbar">
+          <div>
+            <span id="stage-kicker" class="pill pill-terra">INT-01 · Flutter App</span>
+            <h2 id="stage-title" class="stage-screen-title">Catálogo de Rutas (Explorar)</h2>
+          </div>
+          <div class="stage-nav-arrows">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="stepScreen(-1)" aria-label="Pantalla anterior">
+              <i data-lucide="chevron-left" aria-hidden="true"></i>
+              <span>Anterior</span>
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="stepScreen(1)" aria-label="Siguiente pantalla">
+              <span>Siguiente</span>
+              <i data-lucide="chevron-right" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="device-stage" style="width:100%; display:flex; justify-content:center;"></div>
+      </main>
+
+      <!-- Panel Técnico de Validaciones -->
+      <aside class="qa-panel" aria-label="Panel técnico de validaciones">
+        <div class="qa-section">
+          <h3 class="qa-heading"><i data-lucide="layers" aria-hidden="true"></i> Ficha Técnica y Trazabilidad</h3>
+          <div id="qa-meta" class="qa-meta-grid"></div>
+        </div>
+
+        <div class="qa-section">
+          <h3 class="qa-heading"><i data-lucide="sliders-horizontal" aria-hidden="true"></i> Simulador de Escenarios y Casos Borde</h3>
+          <div id="qa-scenarios" class="scenario-list"></div>
+        </div>
+
+        <div class="qa-section">
+          <h3 class="qa-heading"><i data-lucide="check-circle-2" aria-hidden="true"></i> Criterios de Aceptación (Gherkin)</h3>
+          <div id="qa-gherkin" class="scenario-list"></div>
+        </div>
+
+        <div class="qa-section">
+          <h3 class="qa-heading"><i data-lucide="shield-check" aria-hidden="true"></i> Métricas QA y Heurísticas NN/G</h3>
+          <div id="qa-heuristics" class="scenario-list"></div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="ornament-rule">◆ Arquitectura &amp; Validación Continua ◆</div>
+    <footer class="footer-note">
+      Fuentes integradas: Especificación técnica y matriz de pruebas de <strong>Rutas Vivas Comunitarias</strong> (Arquitectura 3 capas: Flutter/Provider/SQLite, NestJS/TypeORM/PostGIS, React Admin; Métricas M01–M11; Escenarios HU01–HU16), <strong>10 Heurísticas de Usabilidad</strong> (Jakob Nielsen, NN/G) y <strong>Métricas DevOps DORA</strong>.
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. DATOS Y ESPECIFICACIÓN TÉCNICA (Basado en PA2-_Gabriel_Whitney.docx)
+    // =========================================================================
+    const SCREENS = [
+      {
+        id: 'INT-01',
+        group: 'visitor',
+        platform: 'Flutter Android · app_movil',
+        title: `Catálogo de Rutas (Explorar)`,
+        short: `Catálogo Explorar`,
+        hu: `HU01`,
+        rq: `RQ02`,
+        epic: `E01. Descubrir y recorrer rutas`,
+        owner: `Whitney Gabriel (WG)`,
+        sprint: `Sprint 1`,
+        module: `Rutas + Provider + SQLite`,
+        metrics: `M05 Cobertura · M09 Descubrimiento`,
+        heuristic: `Heurística #1 (Visibilidad del estado) y #6 (Reconocimiento antes que recuerdo): tarjetas con imagen, categoría y estado de descarga visible.`,
+        scenarios: [
+          { id: 'normal', label: `Escenario 01: Carga correcta con conexión`, gherkin: `Dado que el visitante abre Explorar con internet, cuando termina de cargar, entonces ve título, categoría, duración e imagen.` },
+          { id: 'empty', label: `Escenario 02: Sin rutas disponibles`, gherkin: `Dado que no hay rutas publicadas, cuando abre Explorar, entonces muestra «Aún no hay rutas disponibles» en lugar de lista vacía.` },
+          { id: 'offline-error', label: `Escenario 03: Error de conexión + Reintentar`, gherkin: `Dado que no tiene conexión ni rutas descargadas, cuando abre Explorar, entonces muestra error claro con botón Reintentar.` }
+        ]
+      },
+      {
+        id: 'INT-02',
+        group: 'visitor',
+        platform: 'Flutter Android · app_movil',
+        title: `Detalle de Ruta`,
+        short: `Detalle de Ruta`,
+        hu: `HU02 · HU04`,
+        rq: `RQ03 · RQ05`,
+        epic: `E01. Descubrir y recorrer rutas`,
+        owner: `Whitney Gabriel (WG) / Efrain Paucar (EP)`,
+        sprint: `Sprint 1–2`,
+        module: `Rutas + SQLite local`,
+        metrics: `M06 p95 ≤ 2.0s · Modo Offline`,
+        heuristic: `Heurística #3 (Control y libertad del usuario) y #5 (Prevención de errores): descarga offline reversible y protección ante datos faltantes.`,
+        scenarios: [
+          { id: 'normal', label: `Escenario 01: Detalle completo + Descarga SQLite`, gherkin: `Dado que elige una ruta, cuando abre el detalle, entonces ve mapa esquemático, distancia, duración, dificultad y puntos ordenados.` },
+          { id: 'incomplete', label: `Escenario 02: Datos incompletos (null-safe)`, gherkin: `Dado que falta descripción o imagen, cuando abre el detalle, entonces muestra los datos disponibles sin cerrarse.` },
+          { id: 'removed', label: `Escenario 03: Ruta retirada por Admin`, gherkin: `Dado que el administrador retiró la ruta, cuando intenta abrirla, entonces informa que no está disponible y vuelve al catálogo.` },
+          { id: 'download-interrupted', label: `HU04 Esc. 03: Descarga offline interrumpida`, gherkin: `Dado que la descarga se corta por red o espacio, entonces informa el motivo, no la marca Descargada y permite reintentar.` }
+        ]
+      },
+      {
+        id: 'INT-03',
+        group: 'visitor',
+        platform: 'Flutter Android · GPS + PostGIS',
+        title: `Mapa y Navegación GPS en Tiempo Real`,
+        short: `Mapa y GPS`,
+        hu: `HU03 · HU05`,
+        rq: `RQ04 · RQ14`,
+        epic: `E01. Descubrir y recorrer rutas`,
+        owner: `Efrain Paucar (EP)`,
+        sprint: `Sprint 2–3`,
+        module: `GPS + ST_DWithin PostGIS + SQLite`,
+        metrics: `M07 ≥ 90% a ≤30m · M06 ≤ 2.0s`,
+        heuristic: `Heurística #2 (Relación con el mundo real) y #9 (Reconocer y recuperarse de errores): mapeo natural con anillos de 30m y alternativa en lista ante pérdida de GPS.`,
+        scenarios: [
+          { id: 'normal', label: `Escenario 01: Seguimiento GPS en tiempo real`, gherkin: `Dado que concedió ubicación, cuando se desplaza por la ruta, entonces ve su posición real y el siguiente POI resaltado.` },
+          { id: 'denied', label: `Escenario 02: Permiso de ubicación denegado`, gherkin: `Dado que denegó el permiso, cuando abre la ruta, entonces muestra la lista ordenada alternativa y explica cómo activarlo.` },
+          { id: 'gps-lost', label: `Escenario 03: Pérdida de señal GPS (>10 s)`, gherkin: `Dado que se pierde la señal más de 10 s, entonces avisa que la ubicación no está disponible y mantiene la lista de puntos.` }
+        ]
+      },
+      {
+        id: 'INT-04',
+        group: 'visitor',
+        platform: 'Flutter Android · ARCore 3D',
+        title: `Realidad Aumentada (AR) con Etiquetas 3D`,
+        short: `Vista AR 3D`,
+        hu: `HU06`,
+        rq: `RQ06`,
+        epic: `E02. Interpretar patrimonio`,
+        owner: `Efrain Paucar (EP)`,
+        sprint: `Sprint 3`,
+        module: `PuntosInteres + ARCore`,
+        metrics: `Carga AR ≤ 2.0s · Estabilidad 10 min`,
+        heuristic: `Heurística #7 (Flexibilidad y eficiencia) y #5 (Prevención): degradación elegante a ficha textual si el teléfono no soporta ARCore.`,
+        scenarios: [
+          { id: 'normal', label: `Escenario 01: Etiqueta 3D (<50 m, carga ≤2 s)`, gherkin: `Dado que está a menos de 50 m y apunta la cámara, entonces se superpone la etiqueta 3D con nombre y breve historia en ≤2 s.` },
+          { id: 'no-arcore', label: `Escenario 02: Dispositivo sin soporte ARCore`, gherkin: `Dado que el equipo no soporta ARCore, cuando abre vista AR, entonces muestra la ficha cultural en texto como alternativa.` },
+          { id: 'far-or-no-cam', label: `Escenario 03: >50 m o sin permiso cámara`, gherkin: `Dado que está a más de 50 m o negó cámara, entonces indica acercarse al punto o conceder permiso.` }
+        ]
+      },
+      {
+        id: 'INT-05',
+        group: 'visitor',
+        platform: 'Flutter Android · app_movil',
+        title: `Ficha Cultural del Punto de Interés`,
+        short: `Ficha Cultural`,
+        hu: `HU07`,
+        rq: `RQ07`,
+        epic: `E02. Interpretar patrimonio`,
+        owner: `Whitney Gabriel (WG)`,
+        sprint: `Sprint 3`,
+        module: `PuntosInteres + Caché local`,
+        metrics: `M08 Accesibilidad ≥80% · Offline`,
+        heuristic: `Heurística #8 (Diseño estético y minimalista) y #4 (Consistencia): jerarquía tipográfica clara, fuentes verificadas y cero imágenes sin autorización.`,
+        scenarios: [
+          { id: 'normal', label: `Escenario 01: Ficha completa con fuentes e imágenes`, gherkin: `Dado que selecciona un punto, cuando abre su ficha, entonces ve relato completo, fuente bibliográfica e imágenes autorizadas.` },
+          { id: 'no-images', label: `Escenario 02: Sin imágenes autorizadas`, gherkin: `Dado que el punto no tiene imágenes autorizadas, entonces muestra solo el texto sin incluir imágenes de origen desconocido.` },
+          { id: 'offline-read', label: `Escenario 03: Lectura sin conexión (SQLite)`, gherkin: `Dado que la ruta fue descargada, cuando abre la ficha sin internet, entonces lee relato e imágenes desde almacenamiento local.` }
+        ]
+      },
+      {
+        id: 'INT-06',
+        group: 'visitor',
+        platform: 'Flutter Android · app_movil',
+        title: `Directorio de Prestadores Comunitarios`,
+        short: `Directorio Prestadores`,
+        hu: `HU08`,
+        rq: `RQ08`,
+        epic: `E02. Interpretar patrimonio`,
+        owner: `Whitney Gabriel (WG)`,
+        sprint: `Sprint 4`,
+        module: `Prestadores (PostgreSQL)`,
+        metrics: `M09 Tasa descubrimiento · M11 Oferta`,
+        heuristic: `Heurística #6 (Reconocimiento) y #3 (Libertad): filtros combinables con botón inmediato de reinicio ante cero coincidencias.`,
+        scenarios: [
+          { id: 'normal', label: `Escenario 01: Filtro por categoría y zona`, gherkin: `Dado que elige categoría y zona, entonces lista únicamente a los prestadores validados que cumplen ambas condiciones.` },
+          { id: 'no-match', label: `Escenario 02: Sin coincidencias + Reiniciar`, gherkin: `Dado que ningún prestador cumple los filtros, entonces muestra «No hay prestadores con esos filtros» y botón para reiniciar.` },
+          { id: 'audit-unvalidated', label: `Escenario 03: Ocultar perfiles no validados`, gherkin: `Dado que un perfil está Pendiente o Rechazado, cuando abre el directorio, entonces ese perfil nunca aparece en la lista.` }
+        ]
+      },
+      {
+        id: 'INT-07',
+        group: 'visitor',
+        platform: 'Flutter Android · Reservas',
+        title: `Formulario de Solicitud de Reserva Directa`,
+        short: `Reserva Directa`,
+        hu: `HU12 · HU13`,
+        rq: `RQ11 · RQ12`,
+        epic: `E03. Oferta y reservas directas`,
+        owner: `Whitney Gabriel (WG) / Efrain Paucar (EP)`,
+        sprint: `Sprint 5`,
+        module: `Reservas + FCM Push`,
+        metrics: `M10 Conversión · Concurrencia 50 req k6`,
+        heuristic: `Heurística #5 (Prevención de errores) y #1 (Visibilidad): aviso explícito de no-pago en app y código único de 8 caracteres para seguimiento.`,
+        scenarios: [
+          { id: 'normal', label: `Escenario 01 y 04: Solicitud válida + Código 8 chars`, gherkin: `Dado formulario válido y aviso sin pago en app, cuando envía, entonces crea reserva Pendiente con código de 8 caracteres y notifica.` },
+          { id: 'invalid-fields', label: `Escenario 02: Datos de contacto inválidos`, gherkin: `Dado que omite contacto o ingresa formato inválido, entonces señala el error junto al campo y bloquea el envío.` },
+          { id: 'date-blocked', label: `Escenario 03: Fecha bloqueada en concurrencia`, gherkin: `Dado que el prestador bloqueó la fecha mientras llenaba el formulario, entonces rechaza la reserva e invita a elegir otra fecha.` }
+        ]
+      },
+      {
+        id: 'INT-08',
+        group: 'provider',
+        platform: 'Flutter Android · Panel Prestador',
+        title: `Panel del Prestador Comunitario`,
+        short: `Panel Prestador`,
+        hu: `HU10 · HU11 · HU13`,
+        rq: `RQ09 · RQ10 · RQ12`,
+        epic: `E03. Oferta y reservas directas`,
+        owner: `Whitney Gabriel (WG) / Efrain Paucar (EP)`,
+        sprint: `Sprint 4–5`,
+        module: `Prestadores + Disponibilidad + Reservas`,
+        metrics: `M11 Cobertura catálogo · SLA respuesta`,
+        heuristic: `Heurística #5 (Prevención) y #1 (Visibilidad): bloqueo de fechas pasadas, validación de imágenes e inmutabilidad de reservas ya respondidas.`,
+        scenarios: [
+          { id: 'normal', label: `Escenario 01: CRUD Experiencias + Calendario + Respuesta`, gherkin: `Dado prestador autenticado, cuando edita experiencia, bloquea fechas o acepta reserva, entonces actualiza en servidor y bloquea cambios posteriores.` },
+          { id: 'invalid-form', label: `Escenario 02 y 03: Campos vacíos o imagen inválida`, gherkin: `Dado que deja campos vacíos o sube archivo >2MB no-imagen, entonces marca los campos e indica formato/tamaño máximo.` },
+          { id: 'pending-profile', label: `Escenario 04: Perfil nuevo Pendiente de validación`, gherkin: `Dado que crea su perfil por primera vez, entonces queda Pendiente de validación y no es visible hasta aprobación en INT-10.` }
+        ]
+      },
+      {
+        id: 'INT-09',
+        group: 'provider',
+        platform: 'Flutter Android · Auth + JWT',
+        title: `Autenticación y Registro`,
+        short: `Auth y Registro`,
+        hu: `HU14 · HU16`,
+        rq: `RQ01 · RQ16`,
+        epic: `E04. Administración y seguridad`,
+        owner: `Whitney Gabriel (WG) / Efrain Paucar (EP)`,
+        sprint: `Sprint 1`,
+        module: `Auth (bcrypt + JWT + Guards)`,
+        metrics: `OWASP Top 10 · 0 vulnerabilidades altas`,
+        heuristic: `Heurística #9 (Diagnóstico seguro) y #5 (Prevención): mensaje genérico de credenciales incorrectas para evitar enumeración de usuarios.`,
+        scenarios: [
+          { id: 'normal', label: `Escenario 01 y 03: Registro / Login con rol JWT`, gherkin: `Dado datos válidos, cuando inicia sesión o se registra, entonces emite JWT con rol (Visitante/Prestador/Admin) y abre su pantalla.` },
+          { id: 'wrong-creds', label: `Escenario 04: Credenciales erróneas (mensaje genérico)`, gherkin: `Dado correo o contraseña incorrectos, entonces muestra «Correo o contraseña incorrectos» sin revelar cuál falló.` },
+          { id: 'sqli-test', label: `HU16 Esc. 04: Inyección SQL rechazada`, gherkin: `Dado texto con payload SQL malicioso en formulario, entonces el pipe de validación lo rechaza sin ejecutarlo.` },
+          { id: 'expired-jwt', label: `HU16 Esc. 02: Token JWT vencido o alterado`, gherkin: `Dado token vencido/modificado en endpoint privado, entonces responde HTTP 401 y solicita iniciar sesión.` }
+        ]
+      },
+      {
+        id: 'INT-10',
+        group: 'admin',
+        platform: 'React Web App · panel_admin',
+        title: `Panel Web de Administración`,
+        short: `Admin Web React`,
+        hu: `HU15 · HU16`,
+        rq: `RQ13 · RQ16`,
+        epic: `E04. Administración y seguridad`,
+        owner: `Efrain Paucar (EP)`,
+        sprint: `Sprint 2`,
+        module: `Administración (React + NestJS Guards)`,
+        metrics: `M11 Perfiles Activos · WCAG 2.1 ≥ 80%`,
+        heuristic: `Heurística #10 (Ayuda y documentación en contexto) y #5 (Confirmación con motivo): exigir motivo explícito al rechazar un perfil comunitario.`,
+        scenarios: [
+          { id: 'normal', label: `Escenario 01 y 02: Aprobar o Rechazar con motivo`, gherkin: `Dado perfil en revisión, cuando Admin aprueba pasa a Activo validado (visible en INT-06); si rechaza con motivo notifica al prestador.` },
+          { id: 'forbidden-403', label: `Escenario 03: Acceso restringido (HTTP 403)`, gherkin: `Dado usuario sin rol Administrador llamando al panel o API admin, entonces responde HTTP 403 Acceso denegado.` }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. ESTADO INICIAL DE LA APLICACIÓN (Persistente con notebookAppApi)
+    // =========================================================================
+    function createInitialState() {
+      return {
+        activeScreen: 'INT-01',
+        scenarioByScreen: {
+          'INT-01': 'normal', 'INT-02': 'normal', 'INT-03': 'normal',
+          'INT-04': 'normal', 'INT-05': 'normal', 'INT-06': 'normal',
+          'INT-07': 'normal', 'INT-08': 'normal', 'INT-09': 'normal',
+          'INT-10': 'normal'
+        },
+        verifiedScenarios: ['INT-01:normal'],
+        offlineMode: false,
+        role: 'Visitante',
+        userName: 'Lucía Mendoza',
+        searchQuery: '',
+        routeCategory: 'Todas',
+        selectedRouteId: 'R01',
+        selectedPoiId: 'P01',
+        downloadedRoutes: ['R01'],
+        removedRoutes: [],
+        gpsProgress: 38,
+        gpsPlaying: false,
+        arAzimuth: 180,
+        dirCategory: 'Todas',
+        dirZone: 'Todas',
+        selectedProviderId: 'PR01',
+        selectedExperienceId: 'EX01',
+        bookingTab: 'new',
+        lookupCode: 'RV8K4M2P',
+        lastCreatedCode: '',
+        bookingMessage: null,
+        authTab: 'login',
+        authMessage: null,
+        providerTab: 'experiences',
+        providerEditId: null,
+        providerFormMsg: null,
+        adminTab: 'providers',
+        adminRejectTargetId: null,
+        adminMessage: null,
+        routes: [
+          {
+            id: 'R01',
+            title: `Sendero del Valle Textil y Andenería`,
+            category: `Patrimonio`,
+            duration: `2 h 30 min`,
+            distanceKm: 4.2,
+            difficulty: `Moderada`,
+            zone: `Valle Alto`,
+            description: `Recorrido autoguiado por antiguas terrazas agrícolas prehispánicas, acequias vivas y talleres de tejido en telar de cintura.`,
+            hasImage: true,
+            pois: [
+              {
+                id: 'P01', order: 1, name: `Mirador de Andenes Killa`,
+                lat: -13.3142, lon: -72.0785, x: 20, y: 74, azimuth: 165, distM: 24,
+                shortAr: `Terrazas agrícolas del siglo XV con riego por gravedad.`,
+                story: `Los andenes escalonados de Killa regulan la humedad nocturna y conservan microclimas para variedades nativas de maíz y quinua. Su sistema hidráulico comunitario sigue activo gracias a faenas vecinales cada estación seca.`,
+                source: `Archivo Comunitario del Valle Alto (2023) · Inventario de Patrimonio Hidráulico Andino.`,
+                hasAuthImage: true,
+                photoCredit: `Foto autorizada: Colectivo Killa Warmi (CC-BY comunitaria)`
+              },
+              {
+                id: 'P02', order: 2, name: `Puente de Piedra Hatun Mayu`,
+                lat: -13.3128, lon: -72.0751, x: 46, y: 54, azimuth: 205, distM: 42,
+                shortAr: `Estribo lítico colonial sobre cauce ceremonial.`,
+                story: `Construido con bloques tallados de andesita sin argamasa moderna, este cruce unía los pastizales comunales con la plaza de trueque dominical. En sus bases aún se observan marcas de cantería tradicional.`,
+                source: `Registro Regional de Caminos Históricos, cuaderno 4, p. 18.`,
+                hasAuthImage: true,
+                photoCredit: `Foto autorizada: Archivo Municipal Piloto`
+              },
+              {
+                id: 'P03', order: 3, name: `Casa Taller Telar Vivo`,
+                lat: -13.3105, lon: -72.0718, x: 70, y: 36, azimuth: 145, distM: 19,
+                shortAr: `Tintes naturales con cochinilla, chilca y nogal.`,
+                story: `Espacio familiar de tercera generación donde se preserva la iconografía textil de los cuatro suyos. Las maestras tejedoras emplean plantas tintóreas recolectadas en el piso ecológico quechua.`,
+                source: `Testimonio oral de Maestra Tejedora Rosa Quispe (2024).`,
+                hasAuthImage: true,
+                photoCredit: `Foto autorizada: Taller Killa Warmi`
+              },
+              {
+                id: 'P04', order: 4, name: `Chinkana de los Ancestros`,
+                lat: -13.3089, lon: -72.0684, x: 86, y: 18, azimuth: 230, distM: 85,
+                shortAr: `Afloramiento rocoso con hornacinas ceremoniales.`,
+                story: `Santuario pétreo orientado al solsticio de junio. Durante las caminatas interpretativas se solicita mantener silencio y no tocar los grabados superficiales.`,
+                source: `Instituto de Estudios Territoriales Surandinos, Ficha 09-B.`,
+                hasAuthImage: false,
+                photoCredit: ``
+              }
+            ]
+          },
+          {
+            id: 'R02',
+            title: `Circuito de Ceramistas y Hornos de Barro`,
+            category: `Artesanía`,
+            duration: `1 h 45 min`,
+            distanceKm: 2.8,
+            difficulty: `Baja`,
+            zone: `Centro Histórico`,
+            description: `Ruta urbana-rural entre patios alfareros donde se moldean cántaros de agua y cerámica utilitaria bruñida con piedra de río.`,
+            hasImage: true,
+            pois: [
+              {
+                id: 'P05', order: 1, name: `Patio de Arcilla Wayra`,
+                lat: -13.3210, lon: -72.0810, x: 26, y: 70, azimuth: 175, distM: 28,
+                shortAr: `Decantación natural de arcillas rojas y blancas.`,
+                story: `Aquí la tierra arcillosa reposa durante 15 días en pozas de piedra antes de ser pisada y amasada sin aditivos sintéticos.`,
+                source: `Catálogo Artesanal Local, Edición 2024.`,
+                hasAuthImage: true,
+                photoCredit: `Foto autorizada: Taller Wayra`
+              },
+              {
+                id: 'P06', order: 2, name: `Horno Comunitario de Leña`,
+                lat: -13.3192, lon: -72.0789, x: 68, y: 34, azimuth: 190, distM: 35,
+                shortAr: `Quema comunal de adobe a 920 °C.`,
+                story: `Estructura abovedada de adobe refractario compartida por seis familias ceramistas dos veces al mes.`,
+                source: `Memoria Técnica de Oficios Tradicionales (2022).`,
+                hasAuthImage: true,
+                photoCredit: `Foto autorizada: Asociación Alfarera`
+              }
+            ]
+          },
+          {
+            id: 'R03',
+            title: `Bosque de Queñuales y Cocina de Altura`,
+            category: `Naturaleza`,
+            duration: `3 h 15 min`,
+            distanceKm: 5.6,
+            difficulty: `Alta`,
+            zone: `Mirador Sur`,
+            description: `Ascenso por quebrada de bosque nativo de Polylepis hasta fogones agroecológicos con degustación de tubérculos nativos.`,
+            hasImage: true,
+            pois: [
+              {
+                id: 'P07', order: 1, name: `Bosquete de Queñual`,
+                lat: -13.3301, lon: -72.0912, x: 32, y: 62, azimuth: 160, distM: 32,
+                shortAr: `Árbol altoandino que captura neblina y protege manantiales.`,
+                story: `Los bosques de queñual regulan el ciclo hídrico de toda la microcuenca y albergan aves endémicas como el tijeral andino.`,
+                source: `Guía Ecológica de Microcuencas (2024).`,
+                hasAuthImage: true,
+                photoCredit: `Foto autorizada: Comité Ambiental Sur`
+              }
+            ]
+          }
+        ],
+        providers: [
+          {
+            id: 'PR01',
+            name: `Taller Textil Killa Warmi`,
+            category: `Artesanía`,
+            zone: `Valle Alto`,
+            status: `Activo validado`,
+            rejectReason: ``,
+            bio: `Cooperativa de 12 maestras tejedoras dedicadas al teñido botánico y telar tradicional.`,
+            blockedDates: [`2026-12-03`, `2026-12-08`]
+          },
+          {
+            id: 'PR02',
+            name: `Guiado Interpretativo Apu Inti`,
+            category: `Guiado`,
+            zone: `Valle Alto`,
+            status: `Activo validado`,
+            rejectReason: ``,
+            bio: `Guías locales bilingües especializados en astronomía andina, hidráulica y senderismo seguro.`,
+            blockedDates: [`2026-12-05`]
+          },
+          {
+            id: 'PR03',
+            name: `Cerámica Ancestral Wayra`,
+            category: `Taller`,
+            zone: `Centro Histórico`,
+            status: `Activo validado`,
+            rejectReason: ``,
+            bio: `Taller familiar de alfarería bruñida y modelado en torno manual abierto a visitantes.`,
+            blockedDates: []
+          },
+          {
+            id: 'PR04',
+            name: `Fogón Agroecológico Ñusta`,
+            category: `Gastronomía`,
+            zone: `Mirador Sur`,
+            status: `Pendiente`,
+            rejectReason: ``,
+            bio: `Cocina de temporada con 18 variedades de papas nativas, tarwi y hierbas aromáticas.`,
+            blockedDates: []
+          },
+          {
+            id: 'PR05',
+            name: `Senderos Cóndor Libre`,
+            category: `Guiado`,
+            zone: `Mirador Sur`,
+            status: `Pendiente`,
+            rejectReason: ``,
+            bio: `Observación de avifauna altoandina y rutas de fotografía responsable.`,
+            blockedDates: []
+          }
+        ],
+        experiences: [
+          {
+            id: 'EX01',
+            providerId: 'PR01',
+            title: `Taller de Teñido Natural y Telar de Cintura`,
+            description: `Aprende a extraer tintes de cochinilla y chilca y teje una pulsera tradicional con maestras locales.`,
+            duration: `90 min`,
+            category: `Artesanía`,
+            cupos: 6
+          },
+          {
+            id: 'EX02',
+            providerId: 'PR02',
+            title: `Caminata Interpretativa por Andenes Hidráulicos`,
+            description: `Recorrido guiado de interpretación cultural e historia del riego comunitario.`,
+            duration: `120 min`,
+            category: `Guiado`,
+            cupos: 10
+          },
+          {
+            id: 'EX03',
+            providerId: 'PR03',
+            title: `Modelado de Vasija en Barro y Bruñido`,
+            description: `Experiencia práctica en patio alfarero con arcilla decantada de la comunidad.`,
+            duration: `75 min`,
+            category: `Taller`,
+            cupos: 5
+          },
+          {
+            id: 'EX04',
+            providerId: 'PR04',
+            title: `Mesa de Sabores Andinos y Huatia`,
+            description: `Degustación guiada de cosecha local directamente con productoras.`,
+            duration: `110 min`,
+            category: `Gastronomía`,
+            cupos: 8
+          }
+        ],
+        bookings: [
+          {
+            code: `RV8K4M2P`,
+            experienceId: `EX01`,
+            providerId: `PR01`,
+            visitorName: `Lucía Mendoza`,
+            contact: `lucia.mendoza@ejemplo.pe`,
+            date: `2026-12-02`,
+            people: 2,
+            status: `Pendiente`,
+            responseDate: ``,
+            note: `Interesados en tintes de cochinilla.`
+          },
+          {
+            code: `RV3N7Q9A`,
+            experienceId: `EX02`,
+            providerId: `PR02`,
+            visitorName: `Carlos Paredes`,
+            contact: `+51 984 221 410`,
+            date: `2026-12-04`,
+            people: 4,
+            status: `Aceptada`,
+            responseDate: `2026-11-27`,
+            note: `Punto de encuentro: Plaza del Valle Alto 09:00.`
+          }
+        ]
+      };
+    }
+
+    let appState = createInitialState();
+    let gpsInterval = null;
+
+    // =========================================================================
+    // 3. PERSISTENCIA CON notebookAppApi (SIN localStorage / sessionStorage)
+    // =========================================================================
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (e) {
+        // Silencioso si no está montado en host
+      }
+    }
+
+    function markScenarioVerified(screenId, scenarioId) {
+      const key = `${screenId}:${scenarioId}`;
+      if (!appState.verifiedScenarios.includes(key)) {
+        appState.verifiedScenarios.push(key);
+      }
+    }
+
+    function getScreenMeta(screenId) {
+      return SCREENS.find(s => s.id === screenId) || SCREENS[0];
+    }
+
+    function getActiveScenario(screenId) {
+      return appState.scenarioByScreen[screenId] || 'normal';
+    }
+
+    // =========================================================================
+    // 4. UTILIDADES DE DOMINIO (Haversine, Código 8 chars, Iconos SVG)
+    // =========================================================================
+    function generateTrackingCode8() {
+      const chars = `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`;
+      let code = `RV`;
+      for (let i = 0; i < 6; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return code;
+    }
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = d => (d * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    }
+
+    function interpolateWalkerPos(route, progressPct) {
+      const pois = route.pois || [];
+      if (pois.length === 0) return { x: 50, y: 50, lat: -13.314, lon: -72.078, nextPoi: null, distToNext: 0 };
+      if (pois.length === 1) return { x: pois[0].x, y: pois[0].y, lat: pois[0].lat, lon: pois[0].lon, nextPoi: pois[0], distToNext: 15 };
+      const t = Math.max(0, Math.min(1, progressPct / 100));
+      const segments = pois.length - 1;
+      const scaled = t * segments;
+      const idx = Math.min(segments - 1, Math.floor(scaled));
+      const frac = scaled - idx;
+      const pA = pois[idx];
+      const pB = pois[idx + 1];
+      const x = pA.x + (pB.x - pA.x) * frac;
+      const y = pA.y + (pB.y - pA.y) * frac;
+      const lat = pA.lat + (pB.lat - pA.lat) * frac;
+      const lon = pA.lon + (pB.lon - pA.lon) * frac;
+      const distToNext = haversineMeters(lat, lon, pB.lat, pB.lon);
+      return { x, y, lat, lon, nextPoi: pB, distToNext };
+    }
+
+    function routeIllustrationSvg(category) {
+      const accent = category === `Artesanía` ? `var(--terracotta)` : (category === `Naturaleza` ? `var(--forest)` : `var(--digital-blue)`);
+      return `
+        <svg viewBox="0 0 320 96" width="100%" height="84" style="border-radius:8px; background:var(--surface-container); display:block;" aria-hidden="true">
+          <path d="M0 78 Q70 36 140 62 T260 44 L320 58 L320 96 L0 96 Z" fill="var(--forest)" opacity="0.88"/>
+          <path d="M0 84 Q95 52 190 76 T320 68 L320 96 L0 96 Z" fill="${accent}" opacity="0.85"/>
+          <circle cx="268" cy="26" r="13" fill="var(--terracotta)"/>
+          <path d="M24 72 C72 72, 92 48, 152 56 C202 62, 232 40, 294 44" fill="none" stroke="var(--white)" stroke-width="2.5" stroke-dasharray="5 4"/>
+          <circle cx="92" cy="56" r="4.5" fill="var(--white)" stroke="var(--digital-blue)" stroke-width="2"/>
+          <circle cx="204" cy="53" r="4.5" fill="var(--white)" stroke="var(--digital-blue)" stroke-width="2"/>
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 5. CONTROLADORES GLOBALES (Hoisted functions para onclick/oninput)
+    // =========================================================================
+    function selectScreen(screenId) {
+      if (gpsInterval) { clearInterval(gpsInterval); gpsInterval = null; appState.gpsPlaying = false; }
+      appState.activeScreen = screenId;
+      const activeScen = getActiveScenario(screenId);
+      markScenarioVerified(screenId, activeScen);
+      renderAll();
+      persistState();
+    }
+
+    function stepScreen(delta) {
+      const idx = SCREENS.findIndex(s => s.id === appState.activeScreen);
+      const next = (idx + delta + SCREENS.length) % SCREENS.length;
+      selectScreen(SCREENS[next].id);
+    }
+
+    function setScenario(screenId, scenarioId) {
+      appState.scenarioByScreen[screenId] = scenarioId;
+      markScenarioVerified(screenId, scenarioId);
+      if (screenId === 'INT-08' && scenarioId === 'pending-profile') {
+        appState.providerFormMsg = null;
+      }
+      renderAll();
+      persistState();
+    }
+
+    function toggleOfflineMode() {
+      appState.offlineMode = !appState.offlineMode;
+      renderAll();
+      persistState();
+    }
+
+    function handleResetDemo(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        const span = btn.querySelector('span');
+        if (span) span.textContent = `Confirmar reinicio`;
+        btn.classList.add('btn-danger');
+        setTimeout(() => {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            if (span) span.textContent = `Reiniciar prototipo`;
+            btn.classList.remove('btn-danger');
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.classList.remove('btn-danger');
+      const span = btn.querySelector('span');
+      if (span) span.textContent = `Reiniciar prototipo`;
+      if (gpsInterval) { clearInterval(gpsInterval); gpsInterval = null; }
+      appState = createInitialState();
+      renderAll();
+      persistState();
+    }
+
+    // INT-01 handlers
+    function onRouteSearchInput(val) {
+      appState.searchQuery = val;
+      renderStage();
+    }
+    function setRouteCategory(cat) {
+      appState.routeCategory = cat;
+      renderStage();
+      persistState();
+    }
+    function openRouteDetail(routeId) {
+      appState.selectedRouteId = routeId;
+      const r = appState.routes.find(x => x.id === routeId);
+      if (r && r.pois && r.pois.length > 0) {
+        appState.selectedPoiId = r.pois[0].id;
+      }
+      selectScreen('INT-02');
+    }
+
+    // INT-02 handlers
+    function toggleDownloadRoute(routeId) {
+      const scen = getActiveScenario('INT-02');
+      if (scen === 'download-interrupted') {
+        markScenarioVerified('INT-02', 'download-interrupted');
+        renderStage();
+        renderQaPanel();
+        return;
+      }
+      if (appState.offlineMode && !appState.downloadedRoutes.includes(routeId)) {
+        return;
+      }
+      if (appState.downloadedRoutes.includes(routeId)) {
+        appState.downloadedRoutes = appState.downloadedRoutes.filter(id => id !== routeId);
+      } else {
+        appState.downloadedRoutes.push(routeId);
+      }
+      renderStage();
+      persistState();
+    }
+    function openPoiSheet(poiId) {
+      appState.selectedPoiId = poiId;
+      selectScreen('INT-05');
+    }
+    function startGpsRoute() {
+      appState.gpsProgress = 12;
+      selectScreen('INT-03');
+    }
+
+    // INT-03 handlers
+    function onGpsSliderChange(val) {
+      appState.gpsProgress = Number(val);
+      renderStage();
+    }
+    function toggleGpsWalk() {
+      appState.gpsPlaying = !appState.gpsPlaying;
+      if (appState.gpsPlaying) {
+        if (gpsInterval) clearInterval(gpsInterval);
+        gpsInterval = setInterval(() => {
+          if (appState.activeScreen !== 'INT-03' || getActiveScenario('INT-03') !== 'normal') {
+            clearInterval(gpsInterval);
+            gpsInterval = null;
+            appState.gpsPlaying = false;
+            return;
+          }
+          appState.gpsProgress = (appState.gpsProgress + 6) % 102;
+          renderStage();
+        }, 750);
+      } else if (gpsInterval) {
+        clearInterval(gpsInterval);
+        gpsInterval = null;
+      }
+      renderStage();
+    }
+
+    // INT-04 handlers
+    function onArAzimuthChange(val) {
+      appState.arAzimuth = Number(val);
+      renderArOverlayOnly();
+    }
+    function renderArOverlayOnly() {
+      const canvas = document.querySelector('[data-ref="ar-bg-canvas"]');
+      if (canvas) drawArCanvas(canvas, appState.arAzimuth);
+      const labels = document.querySelectorAll('.ar-label-3d');
+      labels.forEach(lbl => {
+        const targetAz = Number(lbl.dataset.azimuth || 180);
+        let diff = targetAz - appState.arAzimuth;
+        if (diff > 180) diff -= 360;
+        if (diff < -180) diff += 360;
+        const leftPct = 50 + diff * 1.15;
+        lbl.style.left = `${leftPct}%`;
+        lbl.style.setProperty('--ar-tilt', `${Math.max(-22, Math.min(22, diff * -0.35))}deg`);
+        lbl.style.display = Math.abs(diff) <= 55 ? 'block' : 'none';
+      });
+      const azVal = document.querySelector('[data-ref="ar-az-readout"]');
+      if (azVal) azVal.textContent = `${appState.arAzimuth}°`;
+    }
+
+    // INT-05 handlers
+    function selectPoiInSheet(poiId) {
+      appState.selectedPoiId = poiId;
+      renderStage();
+      persistState();
+    }
+
+    // INT-06 handlers
+    function setDirCategory(cat) {
+      appState.dirCategory = cat;
+      renderStage();
+      persistState();
+    }
+    function setDirZone(zone) {
+      appState.dirZone = zone;
+      renderStage();
+      persistState();
+    }
+    function resetDirFilters() {
+      appState.dirCategory = 'Todas';
+      appState.dirZone = 'Todas';
+      appState.scenarioByScreen['INT-06'] = 'normal';
+      renderAll();
+      persistState();
+    }
+    function bookWithProvider(providerId) {
+      appState.selectedProviderId = providerId;
+      const exp = appState.experiences.find(e => e.providerId === providerId);
+      if (exp) appState.selectedExperienceId = exp.id;
+      appState.bookingTab = 'new';
+      appState.bookingMessage = null;
+      selectScreen('INT-07');
+    }
+
+    // INT-07 handlers
+    function setBookingTab(tab) {
+      appState.bookingTab = tab;
+      renderStage();
+      persistState();
+    }
+    function onBookingExpChange(expId) {
+      appState.selectedExperienceId = expId;
+      const exp = appState.experiences.find(e => e.id === expId);
+      if (exp) appState.selectedProviderId = exp.providerId;
+      renderStage();
+    }
+    function submitDirectBooking() {
+      const expEl = document.querySelector('[data-ref="bk-exp"]');
+      const dateEl = document.querySelector('[data-ref="bk-date"]');
+      const peopleEl = document.querySelector('[data-ref="bk-people"]');
+      const nameEl = document.querySelector('[data-ref="bk-name"]');
+      const contactEl = document.querySelector('[data-ref="bk-contact"]');
+      const noteEl = document.querySelector('[data-ref="bk-note"]');
+      if (!expEl || !dateEl || !peopleEl || !nameEl || !contactEl) return;
+
+      const expId = expEl.value;
+      const dateVal = dateEl.value;
+      const peopleVal = Number(peopleEl.value || 1);
+      const nameVal = nameEl.value.trim();
+      const contactVal = contactEl.value.trim();
+      const noteVal = noteEl ? noteEl.value.trim() : '';
+
+      const scen = getActiveScenario('INT-07');
+      if (scen === 'invalid-fields' || nameVal.length < 2 || contactVal.length < 6) {
+        appState.bookingMessage = {
+          type: `error`,
+          text: `Verifica tu nombre completo y un correo o teléfono válido antes de enviar la solicitud.`
+        };
+        markScenarioVerified('INT-07', 'invalid-fields');
+        renderAll();
+        return;
+      }
+
+      const exp = appState.experiences.find(e => e.id === expId);
+      const provider = appState.providers.find(p => p.id === (exp ? exp.providerId : ''));
+      const isBlocked = (provider && provider.blockedDates.includes(dateVal)) || scen === 'date-blocked';
+      if (isBlocked) {
+        appState.bookingMessage = {
+          type: `error`,
+          text: `La fecha ${dateVal} acaba de ser bloqueada por el prestador. Por favor elige otra fecha disponible.`
+        };
+        markScenarioVerified('INT-07', 'date-blocked');
+        renderAll();
+        return;
+      }
+
+      const code = generateTrackingCode8();
+      appState.bookings.unshift({
+        code,
+        experienceId: expId,
+        providerId: exp ? exp.providerId : 'PR01',
+        visitorName: nameVal,
+        contact: contactVal,
+        date: dateVal,
+        people: peopleVal,
+        status: `Pendiente`,
+        responseDate: ``,
+        note: noteVal
+      });
+      appState.lastCreatedCode = code;
+      appState.lookupCode = code;
+      appState.bookingMessage = {
+        type: `success`,
+        text: `Solicitud registrada como Pendiente. Código de seguimiento (8 caracteres): ${code}. El prestador recibió la notificación push.`
+      };
+      markScenarioVerified('INT-07', 'normal');
+      renderAll();
+      persistState();
+    }
+    function lookupBookingByCode() {
+      const input = document.querySelector('[data-ref="bk-lookup-input"]');
+      if (!input) return;
+      appState.lookupCode = input.value.trim().toUpperCase();
+      renderStage();
+      persistState();
+    }
+    function quickPickBookingCode(code) {
+      appState.lookupCode = code;
+      appState.bookingTab = 'lookup';
+      renderStage();
+    }
+
+    // INT-08 handlers
+    function setProviderTab(tab) {
+      appState.providerTab = tab;
+      appState.providerFormMsg = null;
+      renderStage();
+      persistState();
+    }
+    function saveProviderExperience() {
+      const titleEl = document.querySelector('[data-ref="pr-exp-title"]');
+      const descEl = document.querySelector('[data-ref="pr-exp-desc"]');
+      const durEl = document.querySelector('[data-ref="pr-exp-dur"]');
+      const catEl = document.querySelector('[data-ref="pr-exp-cat"]');
+      const imgEl = document.querySelector('[data-ref="pr-exp-img"]');
+      if (!titleEl || !descEl || !durEl || !catEl || !imgEl) return;
+
+      const title = titleEl.value.trim();
+      const desc = descEl.value.trim();
+      const dur = durEl.value.trim();
+      const cat = catEl.value;
+      const imgSim = imgEl.value;
+      const scen = getActiveScenario('INT-08');
+
+      if (scen === 'invalid-form' || !title || !desc || !dur) {
+        appState.providerFormMsg = {
+          type: `error`,
+          text: `Completa Título, Descripción y Duración. Campos obligatorios faltantes.`
+        };
+        markScenarioVerified('INT-08', 'invalid-form');
+        renderAll();
+        return;
+      }
+      if (imgSim === 'invalid-pdf') {
+        appState.providerFormMsg = {
+          type: `error`,
+          text: `Archivo rechazado: taller_folleto.pdf (8.4 MB). Formatos permitidos: JPG o PNG hasta 2 MB.`
+        };
+        markScenarioVerified('INT-08', 'invalid-form');
+        renderAll();
+        return;
+      }
+
+      if (appState.providerEditId) {
+        const idx = appState.experiences.findIndex(e => e.id === appState.providerEditId);
+        if (idx >= 0) {
+          appState.experiences[idx] = { ...appState.experiences[idx], title, description: desc, duration: dur, category: cat };
+        }
+        appState.providerEditId = null;
+        appState.providerFormMsg = { type: `success`, text: `Experiencia actualizada en el servidor PostgreSQL.` };
+      } else {
+        const newId = `EX` + String(appState.experiences.length + 10);
+        appState.experiences.push({
+          id: newId,
+          providerId: `PR01`,
+          title,
+          description: desc,
+          duration: dur,
+          category: cat,
+          cupos: 8
+        });
+        appState.providerFormMsg = { type: `success`, text: `Nueva experiencia publicada bajo Taller Textil Killa Warmi.` };
+      }
+      markScenarioVerified('INT-08', 'normal');
+      renderAll();
+      persistState();
+    }
+    function editExperience(expId) {
+      appState.providerEditId = expId;
+      appState.providerFormMsg = null;
+      renderStage();
+    }
+    function deleteExperience(expId) {
+      appState.experiences = appState.experiences.filter(e => e.id !== expId);
+      appState.providerFormMsg = { type: `success`, text: `Experiencia eliminada del catálogo.` };
+      renderStage();
+      persistState();
+    }
+    function toggleBlockedDate(dateStr) {
+      const pr = appState.providers.find(p => p.id === 'PR01');
+      if (!pr) return;
+      if (pr.blockedDates.includes(dateStr)) {
+        pr.blockedDates = pr.blockedDates.filter(d => d !== dateStr);
+      } else {
+        pr.blockedDates.push(dateStr);
+      }
+      renderStage();
+      persistState();
+    }
+    function respondBooking(code, newStatus) {
+      const bk = appState.bookings.find(b => b.code === code);
+      if (!bk || bk.status !== 'Pendiente') return;
+      bk.status = newStatus;
+      bk.responseDate = `2026-11-27`;
+      renderAll();
+      persistState();
+    }
+
+    // INT-09 handlers
+    function setAuthTab(tab) {
+      appState.authTab = tab;
+      appState.authMessage = null;
+      renderStage();
+      persistState();
+    }
+    function submitAuthForm() {
+      const emailEl = document.querySelector('[data-ref="auth-email"]');
+      const passEl = document.querySelector('[data-ref="auth-pass"]');
+      const roleEl = document.querySelector('[data-ref="auth-role"]');
+      const nameEl = document.querySelector('[data-ref="auth-name"]');
+      if (!emailEl || !passEl) return;
+
+      const email = emailEl.value.trim();
+      const pass = passEl.value;
+      const scen = getActiveScenario('INT-09');
+
+      if (scen === 'sqli-test' || /('|--|;|UNION\s+SELECT)/i.test(email) || /('|--|;)/i.test(pass)) {
+        appState.authMessage = {
+          type: `error`,
+          text: `HTTP 400 · Entrada maliciosa bloqueada por Pipe de sanitización NestJS (OWASP Top 10).`
+        };
+        markScenarioVerified('INT-09', 'sqli-test');
+        renderAll();
+        return;
+      }
+      if (scen === 'expired-jwt') {
+        appState.authMessage = {
+          type: `error`,
+          text: `HTTP 401 · Token JWT vencido o alterado. Inicia sesión nuevamente para renovar credenciales.`
+        };
+        markScenarioVerified('INT-09', 'expired-jwt');
+        renderAll();
+        return;
+      }
+      if (appState.authTab === 'register') {
+        if (email.toLowerCase() === 'lucia@rutasvivas.org') {
+          appState.authMessage = {
+            type: `error`,
+            text: `Este correo ya está registrado. No se crean cuentas duplicadas.`
+          };
+          renderStage();
+          return;
+        }
+        const chosenRole = roleEl ? roleEl.value : 'Visitante';
+        const fullName = nameEl && nameEl.value.trim() ? nameEl.value.trim() : `Nuevo Usuario`;
+        appState.role = chosenRole;
+        appState.userName = fullName;
+        appState.authMessage = {
+          type: `success`,
+          text: `Cuenta creada con hash bcrypt + JWT emitido para rol ${chosenRole}.`
+        };
+        markScenarioVerified('INT-09', 'normal');
+        renderAll();
+        persistState();
+        return;
+      }
+
+      if (scen === 'wrong-creds' || pass.length < 4 || !email.includes('@')) {
+        appState.authMessage = {
+          type: `error`,
+          text: `Correo o contraseña incorrectos.`
+        };
+        markScenarioVerified('INT-09', 'wrong-creds');
+        renderAll();
+        return;
+      }
+
+      let resolvedRole = 'Visitante';
+      if (email.includes('admin')) resolvedRole = 'Administrador';
+      else if (email.includes('prestador') || email.includes('killa')) resolvedRole = 'Prestador';
+      appState.role = resolvedRole;
+      appState.userName = resolvedRole === 'Administrador' ? `Efrain Paucar (Admin)` : (resolvedRole === 'Prestador' ? `Rosa Quispe (Killa Warmi)` : `Lucía Mendoza`);
+      appState.authMessage = {
+        type: `success`,
+        text: `Sesión iniciada como ${resolvedRole}. Token JWT válido en cabeceras Bearer.`
+      };
+      markScenarioVerified('INT-09', 'normal');
+      renderAll();
+      persistState();
+    }
+    function quickSwitchRole(role) {
+      appState.role = role;
+      appState.userName = role === 'Administrador' ? `Efrain Paucar (Admin)` : (role === 'Prestador' ? `Rosa Quispe (Killa Warmi)` : `Lucía Mendoza`);
+      appState.authMessage = { type: `success`, text: `Sesión rápida activa como ${role}.` };
+      renderAll();
+      persistState();
+    }
+
+    // INT-10 handlers
+    function setAdminTab(tab) {
+      appState.adminTab = tab;
+      appState.adminMessage = null;
+      renderStage();
+      persistState();
+    }
+    function approveProvider(providerId) {
+      const pr = appState.providers.find(p => p.id === providerId);
+      if (!pr) return;
+      pr.status = `Activo validado`;
+      pr.rejectReason = ``;
+      appState.adminRejectTargetId = null;
+      appState.adminMessage = {
+        type: `success`,
+        text: `Perfil «${pr.name}» aprobado. Ya aparece visible en INT-06 Directorio de Prestadores (M11 actualizado).`
+      };
+      markScenarioVerified('INT-10', 'normal');
+      renderAll();
+      persistState();
+    }
+    function openRejectForm(providerId) {
+      appState.adminRejectTargetId = providerId;
+      appState.adminMessage = null;
+      renderStage();
+    }
+    function confirmRejectProvider(providerId) {
+      const reasonEl = document.getElementById(`reject-reason-${providerId}`);
+      if (!reasonEl) return;
+      const reason = reasonEl.value.trim();
+      if (reason.length < 5) {
+        appState.adminMessage = {
+          type: `error`,
+          text: `Debes indicar el motivo del rechazo (mínimo 5 caracteres) para notificar al prestador.`
+        };
+        renderStage();
+        return;
+      }
+      const pr = appState.providers.find(p => p.id === providerId);
+      if (!pr) return;
+      pr.status = `Rechazado`;
+      pr.rejectReason = reason;
+      appState.adminRejectTargetId = null;
+      appState.adminMessage = {
+        type: `success`,
+        text: `Perfil «${pr.name}» rechazado y notificación enviada con el motivo indicado.`
+      };
+      markScenarioVerified('INT-10', 'normal');
+      renderAll();
+      persistState();
+    }
+    function toggleAdminRouteStatus(routeId) {
+      if (appState.removedRoutes.includes(routeId)) {
+        appState.removedRoutes = appState.removedRoutes.filter(id => id !== routeId);
+      } else {
+        appState.removedRoutes.push(routeId);
+      }
+      renderAll();
+      persistState();
+    }
+
+    // =========================================================================
+    // 6. DIBUJO CANVAS AR (INT-04)
+    // =========================================================================
+    function drawArCanvas(canvas, azimuth) {
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const w = canvas.offsetWidth || 340;
+      const h = 360;
+      canvas.width = w;
+      canvas.height = h;
+
+      const styles = getComputedStyle(document.documentElement);
+      const colBlue = styles.getPropertyValue('--digital-blue').trim();
+      const colForest = styles.getPropertyValue('--forest').trim();
+      const colTerra = styles.getPropertyValue('--terracotta').trim();
+      const colWhite = styles.getPropertyValue('--white').trim();
+
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, colBlue);
+      grad.addColorStop(0.58, colForest);
+      grad.addColorStop(1, colTerra);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Montañas y andenes en paralaje según azimuth
+      const shift = ((azimuth - 180) / 180) * 90;
+      ctx.fillStyle = colBlue;
+      ctx.globalAlpha = 0.45;
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      ctx.lineTo(0, 220);
+      ctx.lineTo(w * 0.28 - shift, 145);
+      ctx.lineTo(w * 0.56 - shift, 200);
+      ctx.lineTo(w * 0.85 - shift, 130);
+      ctx.lineTo(w + 40, 210);
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Líneas horizontales de retícula ARCore
+      ctx.globalAlpha = 0.25;
+      ctx.strokeStyle = colWhite;
+      ctx.lineWidth = 1;
+      for (let y = 90; y <= 290; y += 50) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+      // Retícula central
+      ctx.globalAlpha = 0.7;
+      ctx.beginPath();
+      ctx.arc(w / 2, h / 2, 22, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // =========================================================================
+    // 7. RENDERIZADORES DE LAS 10 PANTALLAS
+    // =========================================================================
+    function renderScreenContent(screenId) {
+      const scen = getActiveScenario(screenId);
+      const selectedRoute = appState.routes.find(r => r.id === appState.selectedRouteId) || appState.routes[0];
+      const isDownloaded = appState.downloadedRoutes.includes(selectedRoute.id);
+
+      if (screenId === 'INT-01') {
+        const filtered = appState.routes.filter(r => {
+          if (appState.removedRoutes.includes(r.id)) return false;
+          const matchCat = appState.routeCategory === 'Todas' || r.category === appState.routeCategory;
+          const q = appState.searchQuery.toLowerCase();
+          const matchQ = !q || r.title.toLowerCase().includes(q) || r.zone.toLowerCase().includes(q);
+          return matchCat && matchQ;
+        });
+
+        let listHtml = '';
+        if (scen === 'empty') {
+          listHtml = `
+            <div class="m-card" style="text-align:center; padding:1.5rem 1rem;">
+              <i data-lucide="compass" style="margin:0 auto; color:var(--terracotta-ink);" aria-hidden="true"></i>
+              <strong>Aún no hay rutas disponibles</strong>
+              <span style="font-size:0.82rem; color:var(--on-surface-variant);">Pronto se publicarán nuevos recorridos comunitarios validados para tu zona.</span>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="setScenario('INT-01','normal')">Restablecer catálogo</button>
+            </div>
+          `;
+        } else if (scen === 'offline-error' || (appState.offlineMode && appState.downloadedRoutes.length === 0)) {
+          listHtml = `
+            <div class="m-card-error">
+              <strong>Sin conexión a internet</strong>
+              <p style="margin:0.35rem 0 0.65rem;">No tienes rutas descargadas en SQLite para consultar sin red.</p>
+              <button type="button" class="btn btn-primary btn-sm" onclick="setScenario('INT-01','normal'); if(appState.offlineMode) toggleOfflineMode();">Reintentar conexión</button>
+            </div>
+          `;
+        } else {
+          const visibleRoutes = appState.offlineMode
+            ? filtered.filter(r => appState.downloadedRoutes.includes(r.id))
+            : filtered;
+
+          if (visibleRoutes.length === 0) {
+            listHtml = `<div class="m-card"><span>No hay rutas con ese filtro.</span><button type="button" class="btn btn-secondary btn-sm" onclick="setRouteCategory('Todas'); onRouteSearchInput('');">Limpiar filtros</button></div>`;
+          } else {
+            listHtml = visibleRoutes.map(r => {
+              const dl = appState.downloadedRoutes.includes(r.id);
+              return `
+                <article class="m-card">
+                  ${routeIllustrationSvg(r.category)}
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+                    <span class="pill pill-terra">${r.category}</span>
+                    ${dl ? `<span class="pill pill-forest">Descargada SQLite</span>` : `<span style="font-size:0.75rem; color:var(--on-surface-variant);">${r.zone}</span>`}
+                  </div>
+                  <h4 style="margin:0.15rem 0; font-size:0.96rem; color:var(--digital-blue);">${r.title}</h4>
+                  <div style="display:flex; gap:0.75rem; font-family:var(--font-label); font-size:0.72rem; color:var(--on-surface-variant);">
+                    <span>${r.duration}</span>
+                    <span>•</span>
+                    <span>${r.distanceKm} km</span>
+                    <span>•</span>
+                    <span>${r.difficulty}</span>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="openRouteDetail('${r.id}')">Explorar ruta</button>
+                </article>
+              `;
+            }).join('');
+          }
+        }
+
+        return `
+          <div class="form-field">
+            <label class="form-label" for="search-routes">Buscar ruta o zona</label>
+            <input id="search-routes" class="form-input" type="text" value="${appState.searchQuery}" oninput="onRouteSearchInput(this.value)" placeholder="Ej. Valle Alto, Textil…">
+          </div>
+          <div class="chip-row" role="group" aria-label="Filtrar rutas por categoría">
+            ${['Todas', 'Patrimonio', 'Artesanía', 'Naturaleza'].map(c => `
+              <button type="button" class="chip ${appState.routeCategory === c ? 'is-selected' : ''}" onclick="setRouteCategory('${c}')">${c}</button>
+            `).join('')}
+          </div>
+          ${appState.offlineMode ? `<div class="m-card-alert"><strong>Modo Avión activo:</strong> Mostrando solo rutas guardadas en SQLite local (RQ05).</div>` : ''}
+          ${listHtml}
+        `;
+      }
+
+      if (screenId === 'INT-02') {
+        const isRemoved = scen === 'removed' || appState.removedRoutes.includes(selectedRoute.id);
+        if (isRemoved) {
+          return `
+            <div class="m-card-error">
+              <strong>Esta ruta ya no está disponible</strong>
+              <p style="margin:0.35rem 0 0.7rem;">El administrador retiró temporalmente esta ruta del catálogo público.</p>
+              <button type="button" class="btn btn-primary btn-sm" onclick="setScenario('INT-02','normal'); selectScreen('INT-01')">Regresar al catálogo</button>
+            </div>
+          `;
+        }
+        const incomplete = scen === 'incomplete';
+        return `
+          <button type="button" class="btn btn-secondary btn-sm" style="align-self:flex-start;" onclick="selectScreen('INT-01')">
+            <i data-lucide="arrow-left" aria-hidden="true"></i> Volver al catálogo
+          </button>
+          ${!incomplete && selectedRoute.hasImage ? routeIllustrationSvg(selectedRoute.category) : `<div class="m-card" style="background:var(--surface-container-low); font-size:0.78rem; color:var(--on-surface-variant);">Imagen omitida de forma segura (sin cierre inesperado).</div>`}
+          <div class="m-card-arch">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+              <span class="pill pill-terra">${selectedRoute.category}</span>
+              <span class="pill pill-blue">${selectedRoute.difficulty}</span>
+            </div>
+            <h4 style="margin:0.2rem 0; font-family:var(--font-headline); font-size:1.3rem; color:var(--digital-blue);">${selectedRoute.title}</h4>
+            ${!incomplete ? `<p style="margin:0; font-size:0.84rem; color:var(--on-surface-variant);">${selectedRoute.description}</p>` : ''}
+            <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0.4rem; text-align:center; padding-top:0.35rem;">
+              <div class="qa-meta-tile"><span class="qa-meta-label">Distancia</span><span class="qa-meta-val">${selectedRoute.distanceKm} km</span></div>
+              <div class="qa-meta-tile"><span class="qa-meta-label">Duración</span><span class="qa-meta-val">${selectedRoute.duration}</span></div>
+              <div class="qa-meta-tile"><span class="qa-meta-label">Puntos</span><span class="qa-meta-val">${selectedRoute.pois.length} POIs</span></div>
+            </div>
+          </div>
+
+          ${scen === 'download-interrupted' ? `
+            <div class="m-card-error">
+              <strong>Descarga interrumpida</strong>
+              <p style="margin:0.25rem 0 0.6rem;">Se perdió la conexión al guardar mosaicos en SQLite. La ruta no quedó marcada como Descargada.</p>
+              <button type="button" class="btn btn-primary btn-sm" onclick="setScenario('INT-02','normal')">Reintentar descarga</button>
+            </div>
+          ` : `
+            <button type="button" class="btn ${isDownloaded ? 'btn-secondary' : 'btn-terra'} btn-sm" onclick="toggleDownloadRoute('${selectedRoute.id}')">
+              <i data-lucide="${isDownloaded ? 'check-circle' : 'download'}" aria-hidden="true"></i>
+              <span>${isDownloaded ? 'Descargada en SQLite (Tocar para liberar)' : 'Descargar ruta para uso sin conexión'}</span>
+            </button>
+          `}
+
+          <div class="m-card">
+            <strong style="font-size:0.85rem; color:var(--digital-blue);">Puntos de Interés ordenados (campo orden)</strong>
+            ${selectedRoute.pois.map(p => `
+              <button type="button" class="scenario-btn" onclick="openPoiSheet('${p.id}')">
+                <span><strong>${p.order}.</strong> ${p.name}</span>
+                <span style="font-family:var(--font-label); font-size:0.7rem; color:var(--forest);">Ficha →</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <button type="button" class="btn btn-primary" onclick="startGpsRoute()">
+            <i data-lucide="navigation" aria-hidden="true"></i> Iniciar recorrido por GPS
+          </button>
+        `;
+      }
+
+      if (screenId === 'INT-03') {
+        const walker = interpolateWalkerPos(selectedRoute, appState.gpsProgress);
+        const pois = selectedRoute.pois || [];
+        const pointsSvg = pois.map(p => `${p.x * 3.2},${p.y * 2.6}`).join(' ');
+
+        if (scen === 'denied') {
+          return `
+            <div class="m-card-alert">
+              <strong>Permiso de ubicación denegado</strong>
+              <p style="margin:0.35rem 0 0.5rem;">Para activar GPS en tiempo real ve a <em>Ajustes &gt; Aplicaciones &gt; Rutas Vivas &gt; Ubicación: Permitir solo mientras se usa</em>.</p>
+              <button type="button" class="btn btn-primary btn-sm" onclick="setScenario('INT-03','normal')">Conceder permiso de ubicación</button>
+            </div>
+            <div class="m-card">
+              <strong style="font-size:0.86rem;">Lista ordenada alternativa de puntos</strong>
+              ${pois.map(p => `
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:0.4rem 0; border-bottom:1px solid var(--outline-variant);">
+                  <span style="font-size:0.83rem;"><strong>${p.order}.</strong> ${p.name}</span>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="openPoiSheet('${p.id}')">Ver ficha</button>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        const offlineBlocked = appState.offlineMode && !isDownloaded;
+        if (offlineBlocked) {
+          return `
+            <div class="m-card-error">
+              <strong>Ruta no descargada en Modo Avión</strong>
+              <p style="margin:0.3rem 0 0.6rem;">Esta ruta no está guardada en SQLite local.</p>
+              <button type="button" class="btn btn-primary btn-sm" onclick="selectScreen('INT-02')">Ir a Detalle para descargar</button>
+            </div>
+          `;
+        }
+
+        return `
+          ${scen === 'gps-lost' ? `
+            <div class="m-card-error">
+              <strong>Ubicación no disponible (&gt;10 s sin señal GPS)</strong>
+              <p style="margin:0.25rem 0 0;">Conservamos la lista ordenada y tu última posición conocida.</p>
+            </div>
+          ` : `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+              <span class="pill pill-forest">GPS Activo · Precisión 8 m</span>
+              ${appState.offlineMode ? `<span class="pill pill-blue">Mapa SQLite Offline</span>` : `<span class="pill pill-terra">Haversine Live</span>`}
+            </div>
+          `}
+
+          <div class="gps-map-box" aria-label="Mapa esquemático vectorial de la ruta">
+            <div class="gps-hud-overlay">
+              <span class="gps-scale-badge">Escala: 200 m · Cartografía vectorial</span>
+              <span class="gps-scale-badge">${walker.lat.toFixed(4)}, ${walker.lon.toFixed(4)}</span>
+            </div>
+            <svg viewBox="0 0 320 260" width="100%" height="260" style="display:block;" aria-hidden="true">
+              <path d="M12 45 Q110 22 210 55 T310 40" fill="none" stroke="var(--outline-variant)" stroke-width="1"/>
+              <path d="M8 145 Q130 110 230 148 T314 130" fill="none" stroke="var(--outline-variant)" stroke-width="1"/>
+              <polyline points="${pointsSvg}" fill="none" stroke="var(--terracotta)" stroke-width="4" stroke-dasharray="7 4" stroke-linecap="round"/>
+              ${pois.map(p => `
+                <g>
+                  <circle cx="${p.x * 3.2}" cy="${p.y * 2.6}" r="18" fill="var(--ring-soft)" stroke="var(--terracotta)" stroke-width="1"/>
+                  <circle cx="${p.x * 3.2}" cy="${p.y * 2.6}" r="10" fill="${walker.nextPoi && walker.nextPoi.id === p.id ? 'var(--terracotta)' : 'var(--forest)'}" stroke="var(--white)" stroke-width="2"/>
+                  <text x="${p.x * 3.2}" y="${p.y * 2.6 + 3.5}" text-anchor="middle" fill="var(--white)" font-size="10" font-weight="700">${p.order}</text>
+                </g>
+              `).join('')}
+              ${scen !== 'gps-lost' ? `
+                <circle cx="${walker.x * 3.2}" cy="${walker.y * 2.6}" r="12" fill="var(--digital-blue)" opacity="0.22"/>
+                <circle cx="${walker.x * 3.2}" cy="${walker.y * 2.6}" r="6.5" fill="var(--digital-blue)" stroke="var(--white)" stroke-width="2.5"/>
+              ` : ''}
+            </svg>
+          </div>
+
+          <div class="m-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <label class="form-label" for="gps-sim-range">Simulador de avance en ruta (${appState.gpsProgress}%)</label>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="toggleGpsWalk()">
+                <i data-lucide="${appState.gpsPlaying ? 'pause' : 'play'}" aria-hidden="true"></i>
+                <span>${appState.gpsPlaying ? 'Pausar' : 'Caminar'}</span>
+              </button>
+            </div>
+            <input id="gps-sim-range" type="range" min="0" max="100" value="${appState.gpsProgress}" oninput="onGpsSliderChange(this.value)">
+          </div>
+
+          ${walker.nextPoi ? `
+            <div class="m-card-success">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong>Siguiente POI: ${walker.nextPoi.order}. ${walker.nextPoi.name}</strong>
+                <span class="pill pill-blue">${walker.distToNext} m</span>
+              </div>
+              <p style="margin:0.35rem 0 0.55rem; font-size:0.8rem;">
+                ${walker.distToNext <= 50 ? '¡Estás a menos de 50 m! Etiqueta AR disponible.' : 'Continúa por el sendero marcado; verificación de radio M07 ≤ 30 m.'}
+              </p>
+              <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                <button type="button" class="btn btn-terra btn-sm" onclick="appState.selectedPoiId='${walker.nextPoi.id}'; selectScreen('INT-04');">Abrir Vista AR 3D</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openPoiSheet('${walker.nextPoi.id}')">Leer ficha</button>
+              </div>
+            </div>
+          ` : ''}
+        `;
+      }
+
+      if (screenId === 'INT-04') {
+        const pois = selectedRoute.pois || [];
+        const focusPoi = pois.find(p => p.id === appState.selectedPoiId) || pois[0];
+
+        if (scen === 'no-arcore') {
+          return `
+            <div class="m-card-alert">
+              <strong>Dispositivo sin soporte ARCore</strong>
+              <p style="margin:0.3rem 0 0;">Mostrando la ficha cultural en texto como alternativa accesible (HU06 Esc. 02).</p>
+            </div>
+            <div class="m-card-arch">
+              <span class="pill pill-forest">Modo Texto Alternativo</span>
+              <h4 style="margin:0.2rem 0; font-family:var(--font-headline); font-size:1.25rem;">${focusPoi.name}</h4>
+              <p style="margin:0; font-size:0.85rem;">${focusPoi.story}</p>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openPoiSheet('${focusPoi.id}')">Abrir Ficha Cultural completa</button>
+            </div>
+          `;
+        }
+
+        if (scen === 'far-or-no-cam') {
+          return `
+            <div class="m-card-error">
+              <strong>Vista AR en espera</strong>
+              <p style="margin:0.3rem 0 0.6rem;">Te encuentras a <strong>85 m</strong> del punto (máximo 50 m) o falta el permiso de cámara del dispositivo.</p>
+              <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="setScenario('INT-04','normal')">Simular acercamiento (&lt;50 m)</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openPoiSheet('${focusPoi.id}')">Ver ficha en texto</button>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="ar-viewport" aria-label="Visor de Realidad Aumentada">
+            <canvas id="ar-bg-canvas" data-ref="ar-bg-canvas" class="ar-canvas"></canvas>
+            <div class="ar-hud-top">
+              <span class="ar-hud-pill">ARCore · 1.3s carga</span>
+              <span class="ar-hud-pill">Rumbo: <span id="ar-az-readout" data-ref="ar-az-readout">${appState.arAzimuth}°</span></span>
+            </div>
+            ${pois.slice(0, 3).map(p => `
+              <button type="button" class="ar-label-3d" data-azimuth="${p.azimuth}" style="top:${38 + (p.order % 2) * 22}%; left:50%;" onclick="openPoiSheet('${p.id}')">
+                <p class="ar-label-3d-title">${p.name}</p>
+                <p class="ar-label-3d-desc">${p.shortAr}</p>
+                <span class="pill pill-forest" style="font-size:0.65rem;">${p.distM} m · Tocar para ficha</span>
+              </button>
+            `).join('')}
+          </div>
+          <div class="m-card">
+            <label class="form-label" for="ar-az-slider">Girar cámara / orientación (Azimut 120° – 240°)</label>
+            <input id="ar-az-slider" type="range" min="120" max="240" value="${appState.arAzimuth}" oninput="onArAzimuthChange(this.value)">
+            <span style="font-size:0.78rem; color:var(--on-surface-variant);">Mueve el deslizador para proyectar las etiquetas 3D en el horizonte según el ángulo del teléfono.</span>
+          </div>
+        `;
+      }
+
+      if (screenId === 'INT-05') {
+        const pois = selectedRoute.pois || [];
+        const poi = pois.find(p => p.id === appState.selectedPoiId) || pois[0];
+        const offlineRead = scen === 'offline-read' || (appState.offlineMode && isDownloaded);
+        const noImages = scen === 'no-images' || !poi.hasAuthImage;
+
+        return `
+          <div class="chip-row" aria-label="Seleccionar punto de interés">
+            ${pois.map(p => `
+              <button type="button" class="chip ${p.id === poi.id ? 'is-selected' : ''}" onclick="selectPoiInSheet('${p.id}')">${p.order}. ${p.name.split(' ')[0]}</button>
+            `).join('')}
+          </div>
+          ${offlineRead ? `<span class="pill pill-forest">Lectura desde SQLite local (sin internet)</span>` : ''}
+          ${!noImages ? `
+            <div class="m-card" style="padding:0.5rem;">
+              ${routeIllustrationSvg('Patrimonio')}
+              <span style="font-size:0.72rem; color:var(--on-surface-variant); font-family:var(--font-label);">${poi.photoCredit}</span>
+            </div>
+          ` : `
+            <div class="m-card-alert">
+              <strong>Solo texto:</strong> Este punto no cuenta con imágenes autorizadas; se omiten fotografías de origen desconocido (HU07 Esc. 02).
+            </div>
+          `}
+          <article class="m-card-arch">
+            <span class="pill pill-terra">Punto ${poi.order} · ${selectedRoute.title}</span>
+            <h4 style="margin:0.2rem 0; font-family:var(--font-headline); font-size:1.3rem; color:var(--digital-blue);">${poi.name}</h4>
+            <p style="margin:0; font-size:0.86rem; line-height:1.6;">${poi.story}</p>
+          </article>
+          <div class="m-card">
+            <strong style="font-size:0.8rem; color:var(--digital-blue);">Fuente bibliográfica</strong>
+            <span style="font-size:0.79rem; color:var(--on-surface-variant);">${poi.source}</span>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="selectScreen('INT-06')">
+            Ver prestadores comunitarios cercanos →
+          </button>
+        `;
+      }
+
+      if (screenId === 'INT-06') {
+        const validated = appState.providers.filter(p => p.status === 'Activo validado');
+        const unvalidated = appState.providers.filter(p => p.status !== 'Activo validado');
+        const filtered = scen === 'no-match' ? [] : validated.filter(p => {
+          const catOk = appState.dirCategory === 'Todas' || p.category === appState.dirCategory;
+          const zoneOk = appState.dirZone === 'Todas' || p.zone === appState.dirZone;
+          return catOk && zoneOk;
+        });
+
+        return `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
+            <div class="form-field">
+              <label class="form-label" for="dir-cat">Categoría</label>
+              <select id="dir-cat" class="form-select" onchange="setDirCategory(this.value)">
+                ${['Todas', 'Artesanía', 'Guiado', 'Taller', 'Gastronomía'].map(c => `<option value="${c}" ${appState.dirCategory === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="dir-zone">Zona</label>
+              <select id="dir-zone" class="form-select" onchange="setDirZone(this.value)">
+                ${['Todas', 'Valle Alto', 'Centro Histórico', 'Mirador Sur'].map(z => `<option value="${z}" ${appState.dirZone === z ? 'selected' : ''}>${z}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          ${scen === 'audit-unvalidated' ? `
+            <div class="m-card-alert">
+              <strong>Auditoría API (HU08 Esc. 03):</strong> ${unvalidated.length} perfil(es) ocultos por estado no validado (${unvalidated.map(u => `${u.name}: ${u.status}`).join(' · ')}). Aprueba en INT-10 para publicarlos aquí.
+            </div>
+          ` : ''}
+
+          ${filtered.length === 0 ? `
+            <div class="m-card" style="text-align:center; padding:1.3rem;">
+              <strong>No hay prestadores con esos filtros</strong>
+              <span style="font-size:0.82rem; color:var(--on-surface-variant);">Prueba otra combinación de categoría o zona.</span>
+              <button type="button" class="btn btn-terra btn-sm" onclick="resetDirFilters()">Reiniciar filtros</button>
+            </div>
+          ` : filtered.map(p => {
+            const pExps = appState.experiences.filter(e => e.providerId === p.id);
+            return `
+              <article class="m-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+                  <span class="pill pill-terra">${p.category}</span>
+                  <span class="pill pill-forest">Activo validado</span>
+                </div>
+                <h4 style="margin:0.15rem 0; font-size:0.95rem; color:var(--digital-blue);">${p.name}</h4>
+                <span style="font-size:0.78rem; color:var(--on-surface-variant);">Zona: ${p.zone} · ${pExps.length} experiencia(s)</span>
+                <p style="margin:0; font-size:0.82rem;">${p.bio}</p>
+                <button type="button" class="btn btn-primary btn-sm" onclick="bookWithProvider('${p.id}')">Solicitar reserva directa</button>
+              </article>
+            `;
+          }).join('')}
+        `;
+      }
+
+      if (screenId === 'INT-07') {
+        const validatedIds = appState.providers.filter(p => p.status === 'Activo validado').map(p => p.id);
+        const availExps = appState.experiences.filter(e => validatedIds.includes(e.providerId));
+        const activeExp = availExps.find(e => e.id === appState.selectedExperienceId) || availExps[0];
+        const activeProv = activeExp ? appState.providers.find(p => p.id === activeExp.providerId) : null;
+        const foundBooking = appState.bookings.find(b => b.code === appState.lookupCode);
+
+        return `
+          <div class="chip-row">
+            <button type="button" class="chip ${appState.bookingTab === 'new' ? 'is-selected' : ''}" onclick="setBookingTab('new')">Nueva solicitud</button>
+            <button type="button" class="chip ${appState.bookingTab === 'lookup' ? 'is-selected' : ''}" onclick="setBookingTab('lookup')">Consultar código (${appState.bookings.length})</button>
+          </div>
+
+          ${appState.bookingTab === 'new' ? `
+            <div class="m-card-alert">
+              <strong>Aviso importante (HU12 Esc. 04):</strong> Solicitud directa con el prestador comunitario. <strong>No se realizan pagos dentro de la aplicación.</strong>
+            </div>
+
+            ${appState.bookingMessage ? `
+              <div class="${appState.bookingMessage.type === 'error' ? 'm-card-error' : 'm-card-success'}">
+                <span>${appState.bookingMessage.text}</span>
+                ${appState.lastCreatedCode && appState.bookingMessage.type === 'success' ? `
+                  <div style="margin-top:0.5rem; display:flex; gap:0.4rem; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="quickPickBookingCode('${appState.lastCreatedCode}')">Consultar mi código</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="appState.providerTab='requests'; selectScreen('INT-08');">Responder como Prestador →</button>
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+
+            <div class="m-card">
+              <div class="form-field">
+                <label class="form-label" for="bk-exp">Experiencia comunitaria</label>
+                <select id="bk-exp" data-ref="bk-exp" class="form-select" onchange="onBookingExpChange(this.value)">
+                  ${availExps.map(e => `<option value="${e.id}" ${activeExp && activeExp.id === e.id ? 'selected' : ''}>${e.title} (${e.duration})</option>`).join('')}
+                </select>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 90px; gap:0.5rem;">
+                <div class="form-field">
+                  <label class="form-label" for="bk-date">Fecha deseada</label>
+                  <select id="bk-date" data-ref="bk-date" class="form-select">
+                    ${['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06', '2026-12-07', '2026-12-08'].map(d => {
+                      const blk = activeProv && activeProv.blockedDates.includes(d);
+                      return `<option value="${d}">${d}${blk ? ' (Bloqueada)' : ' (Disponible)'}</option>`;
+                    }).join('')}
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="bk-people">Personas</label>
+                  <input id="bk-people" data-ref="bk-people" class="form-input" type="number" min="1" max="10" value="2">
+                </div>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="bk-name">Nombre completo</label>
+                <input id="bk-name" data-ref="bk-name" class="form-input" type="text" value="${appState.userName}">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="bk-contact">Correo o teléfono de contacto</label>
+                <input id="bk-contact" data-ref="bk-contact" class="form-input" type="text" value="lucia.mendoza@ejemplo.pe">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="bk-note">Mensaje opcional para el prestador</label>
+                <input id="bk-note" data-ref="bk-note" class="form-input" type="text" value="Llegaremos a las 09:30 AM">
+              </div>
+              <button type="button" class="btn btn-terra" onclick="submitDirectBooking()">Enviar solicitud directa</button>
+            </div>
+          ` : `
+            <div class="m-card">
+              <div class="form-field">
+                <label class="form-label" for="bk-lookup-input">Código de seguimiento (8 caracteres)</label>
+                <div style="display:flex; gap:0.4rem;">
+                  <input id="bk-lookup-input" data-ref="bk-lookup-input" class="form-input" type="text" maxlength="8" value="${appState.lookupCode}" style="font-family:var(--font-label); text-transform:uppercase;">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="lookupBookingByCode()">Buscar</button>
+                </div>
+              </div>
+              <div class="chip-row">
+                ${appState.bookings.slice(0, 4).map(b => `
+                  <button type="button" class="chip ${b.code === appState.lookupCode ? 'is-selected' : ''}" onclick="quickPickBookingCode('${b.code}')">${b.code}</button>
+                `).join('')}
+              </div>
+            </div>
+            ${foundBooking ? `
+              <div class="m-card-arch">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-family:var(--font-label); font-weight:700;">#${foundBooking.code}</span>
+                  <span class="pill ${foundBooking.status === 'Aceptada' ? 'pill-forest' : (foundBooking.status === 'Rechazada' ? 'pill-error' : 'pill-warn')}">${foundBooking.status}</span>
+                </div>
+                <strong style="font-size:0.9rem;">${(appState.experiences.find(e => e.id === foundBooking.experienceId) || {title:'Experiencia'}).title}</strong>
+                <span style="font-size:0.8rem; color:var(--on-surface-variant);">Fecha solicitada: ${foundBooking.date} · ${foundBooking.people} persona(s)</span>
+                ${foundBooking.responseDate ? `<span style="font-size:0.78rem; color:var(--forest);">Respondida el ${foundBooking.responseDate}</span>` : `<span style="font-size:0.78rem; color:var(--warning);">Esperando respuesta del prestador en INT-08.</span>`}
+              </div>
+            ` : `<div class="m-card-error">No se encontró una solicitud con el código ${appState.lookupCode}.</div>`}
+          `}
+        `;
+      }
+
+      if (screenId === 'INT-08') {
+        const isPendingProfile = scen === 'pending-profile';
+        const myExps = appState.experiences.filter(e => e.providerId === 'PR01');
+        const editingExp = myExps.find(e => e.id === appState.providerEditId);
+        const pr = appState.providers.find(p => p.id === 'PR01');
+        const dates = ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06', '2026-12-07', '2026-12-08'];
+
+        return `
+          ${isPendingProfile ? `
+            <div class="m-card-alert">
+              <strong>Estado: Pendiente de validación (HU10 Esc. 04)</strong>
+              <p style="margin:0.25rem 0 0;">Tu perfil nuevo no es visible para los visitantes hasta que el administrador lo apruebe en INT-10.</p>
+            </div>
+          ` : `<span class="pill pill-forest">Prestador: Taller Textil Killa Warmi · Activo</span>`}
+
+          <div class="chip-row">
+            <button type="button" class="chip ${appState.providerTab === 'experiences' ? 'is-selected' : ''}" onclick="setProviderTab('experiences')">Experiencias (${myExps.length})</button>
+            <button type="button" class="chip ${appState.providerTab === 'calendar' ? 'is-selected' : ''}" onclick="setProviderTab('calendar')">Calendario</button>
+            <button type="button" class="chip ${appState.providerTab === 'requests' ? 'is-selected' : ''}" onclick="setProviderTab('requests')">Reservas (${appState.bookings.length})</button>
+          </div>
+
+          ${appState.providerFormMsg ? `<div class="${appState.providerFormMsg.type === 'error' ? 'm-card-error' : 'm-card-success'}">${appState.providerFormMsg.text}</div>` : ''}
+
+          ${appState.providerTab === 'experiences' ? `
+            <div class="m-card">
+              <strong style="font-size:0.86rem;">${editingExp ? 'Editar experiencia' : 'Crear nueva experiencia'}</strong>
+              <div class="form-field">
+                <label class="form-label" for="pr-exp-title">Título *</label>
+                <input id="pr-exp-title" data-ref="pr-exp-title" class="form-input" type="text" value="${editingExp ? editingExp.title : 'Tejido de Faja Tradicional'}">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="pr-exp-desc">Descripción *</label>
+                <input id="pr-exp-desc" data-ref="pr-exp-desc" class="form-input" type="text" value="${editingExp ? editingExp.description : 'Iniciación práctica en simbología textil.'}">
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.45rem;">
+                <div class="form-field">
+                  <label class="form-label" for="pr-exp-dur">Duración *</label>
+                  <input id="pr-exp-dur" data-ref="pr-exp-dur" class="form-input" type="text" value="${editingExp ? editingExp.duration : '60 min'}">
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="pr-exp-cat">Categoría</label>
+                  <select id="pr-exp-cat" data-ref="pr-exp-cat" class="form-select">
+                    <option value="Artesanía" selected>Artesanía</option>
+                    <option value="Taller">Taller</option>
+                    <option value="Guiado">Guiado</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="pr-exp-img">Simular archivo de imagen (máx. 2 MB JPG/PNG)</label>
+                <select id="pr-exp-img" data-ref="pr-exp-img" class="form-select">
+                  <option value="valid-jpg">telar_portada.jpg (640 KB — Válido)</option>
+                  <option value="invalid-pdf">taller_folleto.pdf (8.4 MB — Inválido)</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveProviderExperience()">${editingExp ? 'Guardar cambios' : 'Publicar experiencia'}</button>
+            </div>
+            ${myExps.map(e => `
+              <div class="m-card">
+                <strong style="font-size:0.88rem;">${e.title}</strong>
+                <span style="font-size:0.78rem; color:var(--on-surface-variant);">${e.duration} · ${e.category}</span>
+                <div style="display:flex; gap:0.4rem;">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="editExperience('${e.id}')">Editar</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="deleteExperience('${e.id}')">Eliminar</button>
+                </div>
+              </div>
+            `).join('')}
+          ` : ''}
+
+          ${appState.providerTab === 'calendar' ? `
+            <div class="m-card">
+              <strong style="font-size:0.86rem;">Disponibilidad diciembre 2026 (HU11)</strong>
+              <span style="font-size:0.77rem; color:var(--on-surface-variant);">Toca un día para alternar entre Disponible y Bloqueado. Se sincroniza al instante con INT-07.</span>
+              <div class="cal-grid">
+                <div class="cal-cell is-past">29 Nov<small>Pasado</small></div>
+                ${dates.map(d => {
+                  const blk = pr && pr.blockedDates.includes(d);
+                  return `<button type="button" class="cal-cell ${blk ? 'is-blocked' : ''}" onclick="toggleBlockedDate('${d}')">${d.slice(8)} Dic<small>${blk ? 'Bloq.' : 'Libre'}</small></button>`;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${appState.providerTab === 'requests' ? `
+            ${appState.bookings.map(b => `
+              <div class="m-card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-family:var(--font-label); font-weight:700;">#${b.code}</span>
+                  <span class="pill ${b.status === 'Aceptada' ? 'pill-forest' : (b.status === 'Rechazada' ? 'pill-error' : 'pill-warn')}">${b.status}</span>
+                </div>
+                <strong style="font-size:0.85rem;">${b.visitorName} · ${b.people} pers.</strong>
+                <span style="font-size:0.78rem; color:var(--on-surface-variant);">Fecha: ${b.date} · ${b.contact}</span>
+                ${b.status === 'Pendiente' ? `
+                  <div style="display:flex; gap:0.4rem;">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="respondBooking('${b.code}','Aceptada')">Aceptar</button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="respondBooking('${b.code}','Rechazada')">Rechazar</button>
+                  </div>
+                ` : `<span style="font-size:0.75rem; color:var(--on-surface-variant);">Estado final bloqueado (HU13 Esc. 03).</span>`}
+              </div>
+            `).join('')}
+          ` : ''}
+        `;
+      }
+
+      if (screenId === 'INT-09') {
+        const isReg = appState.authTab === 'register';
+        return `
+          <div class="m-card-arch" style="text-align:center;">
+            <span class="pill pill-blue" style="align-self:center;">TLS HTTPS + bcrypt + JWT</span>
+            <h4 style="margin:0.2rem 0; font-family:var(--font-headline); font-size:1.35rem;">Acceso Rutas Vivas</h4>
+          </div>
+          <div class="chip-row">
+            <button type="button" class="chip ${!isReg ? 'is-selected' : ''}" onclick="setAuthTab('login')">Iniciar sesión</button>
+            <button type="button" class="chip ${isReg ? 'is-selected' : ''}" onclick="setAuthTab('register')">Crear cuenta</button>
+          </div>
+          ${appState.authMessage ? `<div class="${appState.authMessage.type === 'error' ? 'm-card-error' : 'm-card-success'}">${appState.authMessage.text}</div>` : ''}
+          <div class="m-card">
+            ${isReg ? `
+              <div class="form-field">
+                <label class="form-label" for="auth-name">Nombre completo</label>
+                <input id="auth-name" data-ref="auth-name" class="form-input" type="text" value="Elena Huamán">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="auth-role">Rol de cuenta</label>
+                <select id="auth-role" data-ref="auth-role" class="form-select">
+                  <option value="Visitante">Visitante</option>
+                  <option value="Prestador">Prestador Comunitario</option>
+                </select>
+              </div>
+            ` : ''}
+            <div class="form-field">
+              <label class="form-label" for="auth-email">Correo electrónico</label>
+              <input id="auth-email" data-ref="auth-email" class="form-input" type="email" value="${scen === 'sqli-test' ? `' OR 1=1 --` : 'prestador.killa@rutasvivas.org'}">
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="auth-pass">Contraseña</label>
+              <input id="auth-pass" data-ref="auth-pass" class="form-input" type="password" value="${scen === 'wrong-creds' ? '123' : 'ClaveSegura2026!'}">
+            </div>
+            <button type="button" class="btn btn-primary" onclick="submitAuthForm()">${isReg ? 'Registrar perfil' : 'Ingresar'}</button>
+          </div>
+          <div class="m-card">
+            <strong style="font-size:0.78rem;">Cambio rápido de sesión para pruebas RBAC (HU16):</strong>
+            <div class="chip-row">
+              <button type="button" class="chip ${appState.role === 'Visitante' ? 'is-selected' : ''}" onclick="quickSwitchRole('Visitante')">Visitante</button>
+              <button type="button" class="chip ${appState.role === 'Prestador' ? 'is-selected' : ''}" onclick="quickSwitchRole('Prestador')">Prestador</button>
+              <button type="button" class="chip ${appState.role === 'Administrador' ? 'is-selected' : ''}" onclick="quickSwitchRole('Administrador')">Administrador</button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (screenId === 'INT-10') {
+        const activeCount = appState.providers.filter(p => p.status === 'Activo validado').length;
+        const pendingCount = appState.providers.filter(p => p.status === 'Pendiente').length;
+        const isForbidden = scen === 'forbidden-403' || (appState.role !== 'Administrador' && scen === 'forbidden-403');
+
+        if (isForbidden) {
+          return `
+            <div class="web-frame">
+              <div class="web-chrome">
+                <div class="web-dots"><span class="web-dot"></span><span class="web-dot is-mid"></span><span class="web-dot is-ok"></span></div>
+                <div class="web-urlbar"><i data-lucide="lock" aria-hidden="true"></i><span>admin.rutasvivas.org/prestadores · HTTPS</span></div>
+              </div>
+              <div class="web-body">
+                <div class="m-card-error" style="padding:1.25rem;">
+                  <strong>HTTP 403 Forbidden — Acceso denegado (HU15 Esc. 03 / HU16 Esc. 03)</strong>
+                  <p style="margin:0.4rem 0 0.8rem;">Tu token JWT actual pertenece al rol <strong>${appState.role}</strong>. El Guard de NestJS requiere rol <strong>Administrador</strong> para acceder a los endpoints de validación.</p>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="quickSwitchRole('Administrador'); setScenario('INT-10','normal');">Autenticar como Administrador</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="web-frame">
+            <div class="web-chrome">
+              <div class="web-dots"><span class="web-dot"></span><span class="web-dot is-mid"></span><span class="web-dot is-ok"></span></div>
+              <div class="web-urlbar"><i data-lucide="lock" aria-hidden="true"></i><span>admin.rutasvivas.org/panel · React + NestJS JWT</span></div>
+              <span class="pill pill-terra">Admin: Efrain Paucar</span>
+            </div>
+            <div class="web-body">
+              <div class="admin-kpi-grid">
+                <div class="m-card-arch">
+                  <span class="qa-meta-label">M11 · Perfiles Activos</span>
+                  <strong style="font-family:var(--font-headline); font-size:1.75rem; color:var(--forest);">${activeCount}</strong>
+                  <span style="font-size:0.74rem; color:var(--on-surface-variant);">Visibles en INT-06</span>
+                </div>
+                <div class="m-card-arch">
+                  <span class="qa-meta-label">Cola Pendiente</span>
+                  <strong style="font-family:var(--font-headline); font-size:1.75rem; color:var(--terracotta-ink);">${pendingCount}</strong>
+                  <span style="font-size:0.74rem; color:var(--on-surface-variant);">Por validar</span>
+                </div>
+                <div class="m-card-arch">
+                  <span class="qa-meta-label">Reservas Totales</span>
+                  <strong style="font-family:var(--font-headline); font-size:1.75rem; color:var(--digital-blue);">${appState.bookings.length}</strong>
+                  <span style="font-size:0.74rem; color:var(--on-surface-variant);">Seguimiento 8 chars</span>
+                </div>
+                <div class="m-card-arch">
+                  <span class="qa-meta-label">M06 · p95 API</span>
+                  <strong style="font-family:var(--font-headline); font-size:1.75rem; color:var(--forest);">1.24 s</strong>
+                  <span style="font-size:0.74rem; color:var(--on-surface-variant);">Meta ≤ 2.0 s (100 u)</span>
+                </div>
+              </div>
+
+              <div class="chip-row">
+                <button type="button" class="chip ${appState.adminTab === 'providers' ? 'is-selected' : ''}" onclick="setAdminTab('providers')">Validación de Prestadores</button>
+                <button type="button" class="chip ${appState.adminTab === 'routes' ? 'is-selected' : ''}" onclick="setAdminTab('routes')">Moderación de Rutas</button>
+              </div>
+
+              ${appState.adminMessage ? `<div class="${appState.adminMessage.type === 'error' ? 'm-card-error' : 'm-card-success'}">${appState.adminMessage.text}</div>` : ''}
+
+              ${appState.adminTab === 'providers' ? `
+                <div class="admin-table-wrap">
+                  <table class="admin-table">
+                    <thead>
+                      <tr>
+                        <th>Prestador</th>
+                        <th>Categoría / Zona</th>
+                        <th>Estado</th>
+                        <th>Acciones de Moderación</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${appState.providers.map(p => `
+                        <tr>
+                          <td>
+                            <strong>${p.name}</strong>
+                            <div style="font-size:0.75rem; color:var(--on-surface-variant);">${p.bio}</div>
+                            ${p.rejectReason ? `<div style="font-size:0.74rem; color:var(--error); margin-top:0.2rem;">Motivo: ${p.rejectReason}</div>` : ''}
+                          </td>
+                          <td>${p.category}<br><span style="color:var(--on-surface-variant);">${p.zone}</span></td>
+                          <td><span class="pill ${p.status === 'Activo validado' ? 'pill-forest' : (p.status === 'Rechazado' ? 'pill-error' : 'pill-warn')}">${p.status}</span></td>
+                          <td>
+                            <div style="display:flex; flex-direction:column; gap:0.35rem;">
+                              <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+                                <button type="button" class="btn btn-primary btn-sm" onclick="approveProvider('${p.id}')">Aprobar</button>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="openRejectForm('${p.id}')">Rechazar</button>
+                              </div>
+                              ${appState.adminRejectTargetId === p.id ? `
+                                <div style="display:flex; gap:0.3rem; flex-direction:column; margin-top:0.25rem;">
+                                  <label class="form-label" for="reject-reason-${p.id}">Motivo de rechazo (obligatorio):</label>
+                                  <input id="reject-reason-${p.id}" class="form-input" type="text" value="Falta adjuntar certificado comunitario vigente">
+                                  <button type="button" class="btn btn-danger btn-sm" onclick="confirmRejectProvider('${p.id}')">Confirmar rechazo</button>
+                                </div>
+                              ` : ''}
+                            </div>
+                          </td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              ` : `
+                <div class="admin-table-wrap">
+                  <table class="admin-table">
+                    <thead>
+                      <tr><th>Ruta</th><th>Zona</th><th>Estado Público</th><th>Control</th></tr>
+                    </thead>
+                    <tbody>
+                      ${appState.routes.map(r => {
+                        const rem = appState.removedRoutes.includes(r.id);
+                        return `
+                          <tr>
+                            <td><strong>${r.title}</strong></td>
+                            <td>${r.zone}</td>
+                            <td><span class="pill ${rem ? 'pill-error' : 'pill-forest'}">${rem ? 'Retirada' : 'Publicada'}</span></td>
+                            <td><button type="button" class="btn ${rem ? 'btn-primary' : 'btn-danger'} btn-sm" onclick="toggleAdminRouteStatus('${r.id}')">${rem ? 'Reactivar' : 'Retirar ruta'}</button></td>
+                          </tr>
+                        `;
+                      }).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }
+      return '';
+    }
+
+    // =========================================================================
+    // 8. RENDERIZADO GENERAL DE NAVEGACIÓN, ESCENARIO Y PANEL QA
+    // =========================================================================
+    function renderNav() {
+      const renderGroup = (groupName, containerId) => {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        const items = SCREENS.filter(s => s.group === groupName);
+        el.innerHTML = items.map(s => `
+          <button type="button" class="nav-item ${appState.activeScreen === s.id ? 'is-active' : ''}" onclick="selectScreen('${s.id}')">
+            <span class="nav-code">${s.id}</span>
+            <span>
+              <span class="nav-title">${s.short}</span>
+              <span class="nav-sub">${s.hu} · ${s.rq}</span>
+            </span>
+            <i data-lucide="chevron-right" style="width:15px; height:15px;" aria-hidden="true"></i>
+          </button>
+        `).join('');
+      };
+      renderGroup('visitor', 'nav-visitor');
+      renderGroup('provider', 'nav-provider');
+      renderGroup('admin', 'nav-admin');
+    }
+
+    function renderStage() {
+      const meta = getScreenMeta(appState.activeScreen);
+      const kickerEl = document.getElementById('stage-kicker');
+      const titleEl = document.getElementById('stage-title');
+      const stageEl = document.getElementById('device-stage');
+      if (kickerEl) kickerEl.textContent = `${meta.id} · ${meta.platform}`;
+      if (titleEl) titleEl.textContent = meta.title;
+      if (!stageEl) return;
+
+      const inner = renderScreenContent(meta.id);
+      if (meta.id === 'INT-10') {
+        stageEl.innerHTML = inner;
+      } else {
+        stageEl.innerHTML = `
+          <div class="phone-frame">
+            <div class="phone-screen">
+              <div class="phone-statusbar">
+                <span>09:42</span>
+                <div class="phone-notch" aria-hidden="true"></div>
+                <span>${appState.offlineMode ? 'AVIÓN' : '4G · GPS'}</span>
+              </div>
+              <div class="phone-appbar">
+                <div>
+                  <span class="phone-appbar-sub">${meta.id} · ${meta.hu}</span>
+                  <h3 class="phone-appbar-title">${meta.short}</h3>
+                </div>
+                <span class="pill pill-terra" style="font-size:0.65rem;">${appState.role}</span>
+              </div>
+              <div class="phone-body">
+                ${inner}
+              </div>
+              <nav class="phone-bottomnav" aria-label="Navegación inferior app móvil">
+                <button type="button" class="phone-tab ${['INT-01','INT-02','INT-03','INT-04','INT-05'].includes(meta.id) ? 'is-active' : ''}" onclick="selectScreen('INT-01')">
+                  <i data-lucide="map" style="width:16px; height:16px;" aria-hidden="true"></i>
+                  <span>Rutas</span>
+                </button>
+                <button type="button" class="phone-tab ${['INT-06','INT-07'].includes(meta.id) ? 'is-active' : ''}" onclick="selectScreen('INT-06')">
+                  <i data-lucide="users" style="width:16px; height:16px;" aria-hidden="true"></i>
+                  <span>Prestadores</span>
+                </button>
+                <button type="button" class="phone-tab ${meta.id === 'INT-08' ? 'is-active' : ''}" onclick="selectScreen('INT-08')">
+                  <i data-lucide="briefcase" style="width:16px; height:16px;" aria-hidden="true"></i>
+                  <span>Mi Oferta</span>
+                </button>
+                <button type="button" class="phone-tab ${meta.id === 'INT-09' ? 'is-active' : ''}" onclick="selectScreen('INT-09')">
+                  <i data-lucide="user-check" style="width:16px; height:16px;" aria-hidden="true"></i>
+                  <span>Cuenta</span>
+                </button>
+              </nav>
+            </div>
+          </div>
+        `;
+      }
+
+      if (meta.id === 'INT-04' && getActiveScenario('INT-04') === 'normal') {
+        renderArOverlayOnly();
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderQaPanel() {
+      const meta = getScreenMeta(appState.activeScreen);
+      const activeScen = getActiveScenario(meta.id);
+
+      const metaEl = document.getElementById('qa-meta');
+      if (metaEl) {
+        metaEl.innerHTML = `
+          <div class="qa-meta-tile"><span class="qa-meta-label">Historia / Req.</span><span class="qa-meta-val">${meta.hu} (${meta.rq})</span></div>
+          <div class="qa-meta-tile"><span class="qa-meta-label">Sprint / Owner</span><span class="qa-meta-val">${meta.sprint} · ${meta.owner.split('(')[1] ? meta.owner.split('(')[1].replace(')','') : meta.owner}</span></div>
+          <div class="qa-meta-tile" style="grid-column:1/-1;"><span class="qa-meta-label">Módulo y Arquitectura</span><span class="qa-meta-val">${meta.module}</span></div>
+          <div class="qa-meta-tile" style="grid-column:1/-1;"><span class="qa-meta-label">Épica</span><span class="qa-meta-val">${meta.epic}</span></div>
+        `;
+      }
+
+      const scenEl = document.getElementById('qa-scenarios');
+      if (scenEl) {
+        scenEl.innerHTML = meta.scenarios.map(sc => `
+          <button type="button" class="scenario-btn ${activeScen === sc.id ? 'is-active' : ''}" onclick="setScenario('${meta.id}','${sc.id}')">
+            <span>${sc.label}</span>
+            <span>${activeScen === sc.id ? 'Activo' : 'Simular'}</span>
+          </button>
+        `).join('');
+      }
+
+      const gherkinEl = document.getElementById('qa-gherkin');
+      if (gherkinEl) {
+        gherkinEl.innerHTML = meta.scenarios.map(sc => {
+          const verified = appState.verifiedScenarios.includes(`${meta.id}:${sc.id}`);
+          return `
+            <div class="gherkin-card ${verified ? 'is-verified' : ''}">
+              <div class="gherkin-title">
+                <span>${sc.label}</span>
+                <span class="pill ${verified ? 'pill-forest' : 'pill-blue'}" style="font-size:0.62rem;">${verified ? 'VERIFICADO' : 'PENDIENTE'}</span>
+              </div>
+              <span>${sc.gherkin}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const heurEl = document.getElementById('qa-heuristics');
+      if (heurEl) {
+        const totalScenarios = SCREENS.reduce((acc, s) => acc + s.scenarios.length, 0);
+        const passedCount = appState.verifiedScenarios.length;
+        heurEl.innerHTML = `
+          <div class="qa-meta-tile">
+            <span class="qa-meta-label">Métricas del Proyecto (Ítem 6)</span>
+            <span class="qa-meta-val" style="font-size:0.8rem;">${meta.metrics}</span>
+          </div>
+          <div class="heuristic-item">
+            <strong>NN/G · Nielsen:</strong> ${meta.heuristic}
+          </div>
+          <div class="qa-meta-tile">
+            <span class="qa-meta-label">Progreso de Validación QA</span>
+            <span class="qa-meta-val">${passedCount} de ${totalScenarios} escenarios inspeccionados</span>
+          </div>
+        `;
+      }
+    }
+
+    function renderHeaderStatus() {
+      const roleBadge = document.getElementById('global-role-badge');
+      if (roleBadge) roleBadge.textContent = `Rol: ${appState.role} (${appState.userName.split(' ')[0]})`;
+      const offLabel = document.getElementById('offline-label');
+      if (offLabel) offLabel.textContent = appState.offlineMode ? `Modo Avión (Offline)` : `Modo Online`;
+      const offBtn = document.getElementById('btn-toggle-offline');
+      if (offBtn) {
+        offBtn.classList.toggle('btn-terra', appState.offlineMode);
+        offBtn.classList.toggle('btn-secondary', !appState.offlineMode);
+      }
+    }
+
+    function renderAll() {
+      renderHeaderStatus();
+      renderNav();
+      renderStage();
+      renderQaPanel();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 9. INICIALIZACIÓN Y RESTAURACIÓN DE ESTADO
+    // =========================================================================
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object' && saved.activeScreen) {
+            appState = { ...createInitialState(), ...saved };
+          }
+        }
+      } catch (e) {
+        // Usar estado inicial por defecto
+      }
+      renderAll();
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
